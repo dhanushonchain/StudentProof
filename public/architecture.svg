@@ -64,7 +64,7 @@
 <text x="1376" y="782" font-size="20" font-family="Georgia, serif" fill="#1e1e1e" xml:space="preserve"><tspan x="1376" dy="0">Valkey (Redis)</tspan></text>
 <text x="1376" y="808" font-size="14" font-family="Georgia, serif" fill="#495057" xml:space="preserve"><tspan x="1376" dy="0">rate-limit counters</tspan></text>
 <rect x="60" y="930" width="1660" height="110" rx="14" fill="#e9ecef" stroke="#1e1e1e" stroke-width="2" />
-<text x="76" y="964" font-size="22" font-family="Georgia, serif" fill="#1e1e1e" xml:space="preserve"><tspan x="76" dy="0">PostgreSQL (Aiven) via Prisma v7</tspan></text>
+<text x="76" y="964" font-size="22" font-family="Georgia, serif" fill="#1e1e1e" xml:space="preserve"><tspan x="76" dy="0">PostgreSQL (Neon) via Prisma v7</tspan></text>
 <text x="76" y="990" font-size="14" font-family="Georgia, serif" fill="#495057" xml:space="preserve"><tspan x="76" dy="0">User · VerificationRecord · Credential · ActivityEvent · Business · BusinessApiKey · ApiUsageEvent · SdkClient · SdkAuthCode</tspan></text>
 <polyline points="320,210 420,210" fill="none" stroke="#495057" stroke-width="1.5"  marker-end="url(#ah)"/>
 <rect x="323" y="187" width="56.96000000000001" height="18.25" rx="0" fill="#ffffff" stroke="#ffffff" stroke-width="2" />

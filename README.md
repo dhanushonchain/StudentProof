@@ -66,7 +66,7 @@ flowchart LR
 | App | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS, Framer Motion |
 | Auth | Auth.js v5 (NextAuth beta), Google OAuth |
 | Backend | Next.js Route Handlers (Node runtime) |
-| Database | PostgreSQL (Aiven in production), Prisma ORM v7 with `@prisma/adapter-pg` |
+| Database | Neon PostgreSQL, Prisma ORM v7 with `@prisma/adapter-pg` |
 | Verification | Reclaim Protocol (`@reclaimprotocol/js-sdk` v5) |
 | Chain | Avalanche Fuji testnet (C-Chain, chain id 43113), `viem` |
 | Contracts | Foundry (Solidity, OpenZeppelin): soulbound credential registry + provider registry |
@@ -222,7 +222,7 @@ middleware.ts               Protects /dashboard/*
 ## Prerequisites
 
 - Node.js and npm (`package-lock.json` is the lockfile).
-- A PostgreSQL database (Aiven in production; any Postgres works locally) with a `DATABASE_URL`. The app connects over standard PostgreSQL TCP via the `pg` driver — no vendor-specific adapter. For Aiven hosts the driver pins the project's public CA (`lib/certs/aiven-ca.pem`, full verification); other hosts keep default driver TLS behavior.
+- A Neon PostgreSQL database with a `DATABASE_URL` that includes `sslmode=require`. The app connects through Prisma's `pg` adapter; local development can use any PostgreSQL database.
 - Google OAuth credentials (client id + secret) with the redirect URI `<your-origin>/api/auth/callback/google` authorized.
 - A Reclaim app id + secret with access to the configured provider.
 - Avalanche Fuji RPC access (defaults to the public testnet endpoint) plus the deployed registry address; a funded minter key is required for real minting.
@@ -247,7 +247,7 @@ npm run dev
 
 Open `http://localhost:3000`. Sign in with Google using your own OAuth test client.
 
-> Do not run `prisma migrate reset` or any destructive command against a shared database. Applying migrations to production requires explicit approval.
+> Do not run `prisma migrate reset` or any destructive command against a shared database.
 
 ## Environment variables
 
@@ -258,7 +258,7 @@ Derived from `process.env` references in source (values never shown). Auth.js v5
 | `AUTH_GOOGLE_ID` | Google OAuth client id | Yes | Auth.js providers |
 | `AUTH_GOOGLE_SECRET` | Google OAuth client secret | Yes | Auth.js providers |
 | `AUTH_SECRET` | Auth.js session encryption (read by the library) | Yes | Auth.js |
-| `DATABASE_URL` | PostgreSQL connection string | Yes | Prisma |
+| `DATABASE_URL` | Neon PostgreSQL connection string (include `sslmode=require`); use the same target in `.env.local` and the deployment environment | Yes | Prisma |
 | `RECLAIM_APP_ID` | Reclaim app id | Yes | Verification start/status |
 | `RECLAIM_APP_SECRET` | Reclaim app secret | Yes | Verification start/status |
 | `STUDENT_CREDENTIAL_REGISTRY_ADDRESS` | Deployed credential contract on Fuji | Yes for minting/verify | `credential-contract.ts` |
@@ -287,7 +287,7 @@ The following appear only in Foundry scripts/docs, not in app runtime: `PRIVATE_
 ./node_modules/.bin/prisma migrate status  # read-only: compare history vs database
 ```
 
-The issuance-lifecycle migration (`20261010000000_add_issuance_lifecycle`) is additive (new nullable/defaulted columns, one unique index) and was verified by applying the full history to a throwaway local Postgres. It is not yet applied to the shared database.
+Apply the complete migration history to a new Neon database with `prisma migrate deploy` and confirm it with `prisma migrate status` before pointing a deployment at Neon. Existing users, verification records, credentials, businesses, API keys, and SDK clients require a separate data transfer from the previous database; applying the schema alone does not copy them.
 
 Timezone rule for any database this app touches: Prisma's PostgreSQL adapter reads and writes `timestamptz` columns as UTC-wall values, so the database session timezone must be UTC (as on the production hosts) — otherwise every instant-valued column skews by the session offset in both directions. Verified empirically: a throwaway cluster on an IST machine skewed ±5:30 until `ALTER DATABASE … SET timezone TO 'UTC'`, after which the full OAuth integration matrix passed. Never compensate in application code; keep hosts and sessions on UTC.
 
@@ -363,7 +363,6 @@ The `*.selfcheck.ts` files are dependency-free assert scripts (the repo has no a
 - `app/business/` is an empty placeholder; `/terms` and `/privacy` routes do not exist (footer marks them "soon").
 - Full-repo `npm run lint` reports ~1100 errors inside vendored `contracts/lib` OpenZeppelin test files (lint scope misconfiguration, not app debt).
 - The exact fields returned by the current Reclaim provider are unverified — issuance no longer depends on them by design.
-- The new issuance migration must be applied to the shared database (with approval) before deploying this code; running this code against an unmigrated database will fail on the new columns.
 
 ## Security and privacy
 

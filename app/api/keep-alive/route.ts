@@ -3,11 +3,8 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
 
-// Free-tier databases (Aiven, Layerbase) power off or archive after a period
-// with no activity. Aiven drops the DNS record entirely, so every request to
-// the site fails — this endpoint exists purely so an external cron can register
-// continuous activity. force-dynamic: a cached 200 would report success without
-// ever touching the database, which defeats the point of the ping.
+// An authenticated database health check used by the scheduled monitor.
+// force-dynamic ensures a cached 200 cannot mask a database outage.
 export const dynamic = "force-dynamic";
 
 function isAuthorized(provided: string | null): boolean {

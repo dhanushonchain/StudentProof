@@ -2,8 +2,7 @@ name: Keep-alive
 
 on:
   schedule:
-    # Hourly, on the hour (UTC). Keeps the free-tier database registering
-    # continuous activity so it is not powered off / archived for idleness.
+    # Hourly, on the hour (UTC), to monitor database availability.
     - cron: "0 * * * *"
   workflow_dispatch: {}
 
