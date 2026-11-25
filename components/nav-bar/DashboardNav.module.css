@@ -16,7 +16,7 @@
 .navigation { display: flex; min-width: 0; align-items: center; gap: 4px; margin-left: auto; }
 .link { display: inline-flex; min-height: 40px; align-items: center; padding: 8px 10px; border: 0; border-radius: 20px; background: transparent; color: #fff; font-family: "StudentProof Inter", Arial, sans-serif; font-size: 14px; font-weight: 500; text-decoration: none; cursor: pointer; }
 .link:hover { text-decoration: underline; text-underline-offset: 4px; }
-.link[aria-current="page"] { background: rgba(255,255,255,.16); }
+.link[aria-current="page"] { text-decoration: underline; text-underline-offset: 4px; }
 .brand:focus-visible, .link:focus-visible { outline: 3px solid #ff6c75; outline-offset: 3px; }
 @media (max-width: 800px) {
   .navigation { overflow-x: auto; }
