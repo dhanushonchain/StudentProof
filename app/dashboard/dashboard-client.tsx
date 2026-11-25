@@ -364,7 +364,7 @@ function HomeSection({
 
   return (
     <div className="relative flex min-h-[calc(100vh-72px)] flex-col">
-      <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-10 sm:px-8 lg:px-16">
+      <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-4 px-4 py-5 sm:px-8 sm:py-6 lg:px-16">
         <section className="flex flex-col gap-2">
           <h1 className="text-4xl font-bold leading-tight text-[#112252] sm:text-[44px]" style={{ fontFamily: '"StudentProof Garamond", Georgia, serif' }}>
             Student dashboard
@@ -372,8 +372,8 @@ function HomeSection({
           <p className="text-[17px] leading-[26px] text-[#58627B]">Your Proof of Student · Welcome, {firstName}</p>
         </section>
 
-        <div className="flex w-full flex-1 flex-col items-center justify-center rounded-[24px] border border-[#E1E5F0] bg-[#EEF1FC] px-4 py-9 sm:px-8">
-          <div className="w-full max-w-3xl" role="status" aria-live="polite">
+        <div className="flex w-full flex-1 flex-col items-center justify-center py-2 sm:py-3">
+          <div className={cn("w-full", uiState.kind === "issued" ? "max-w-6xl" : "max-w-3xl")} role="status" aria-live="polite">
             {uiState.kind === "issued" && (
               <CredentialCard credential={uiState.credential} contractAddress={credentialContractAddress} />
             )}
@@ -702,12 +702,12 @@ function CredentialCard({
 
   return (
     <section className="overflow-hidden rounded-[2rem] border border-[#DCE3F2] bg-white">
-      <div className="flex flex-col items-center px-6 pb-2 pt-10 text-center sm:px-10">
+      <div className="flex flex-col items-center px-6 pt-5 text-center sm:px-10">
         <ProofOfStudentCard issuedAt={cardIssuedDate} expiresAt={cardExpiresDate} autoFlip={false} />
-        <span className="mt-6 text-xl font-semibold tracking-tight text-[#112252]">Verified Student</span>
+        <span className="mt-4 text-xl font-semibold tracking-tight text-[#112252]">Verified Student</span>
       </div>
 
-      <dl className="divide-y divide-[#DCE3F2] px-6 py-2 sm:px-10">
+      <dl className="mx-auto w-full max-w-xl divide-y divide-[#DCE3F2] px-6 pb-4 pt-1 sm:px-8">
         <CredentialRow label="Verified by" value="StudentProof" />
         <CredentialRow
           label="Status"
@@ -743,7 +743,7 @@ function CredentialCard({
 
 function CredentialRow({ label, value }: { label: string; value: ReactNode }) {
   return (
-    <div className="flex items-center justify-between gap-4 py-4">
+    <div className="flex items-center justify-between gap-4 py-3">
       <dt className="text-sm text-[#69758F]">{label}</dt>
       <dd className="text-right text-sm font-medium text-[#112252]">{value}</dd>
     </div>
