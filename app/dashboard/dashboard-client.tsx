@@ -676,18 +676,6 @@ function CredentialCard({
     contractAddress && credential.tokenId
       ? `https://testnet.snowtrace.io/nft/${contractAddress}/${credential.tokenId}?chainid=43113&type=erc721`
       : null;
-  const dateFormat: Intl.DateTimeFormatOptions = {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    timeZone: "Asia/Kolkata",
-  };
-  const issuedDate = isValidDateString(credential.issuedAt)
-    ? new Date(credential.issuedAt).toLocaleDateString("en-IN", dateFormat)
-    : "—";
-  const expiresDate = isValidDateString(credential.expiresAt)
-    ? new Date(credential.expiresAt).toLocaleDateString("en-IN", dateFormat)
-    : "—";
   const cardDateFormat: Intl.DateTimeFormatOptions = {
     day: "2-digit",
     month: "2-digit",
@@ -715,14 +703,12 @@ function CredentialCard({
   return (
     <section className="overflow-hidden rounded-[2rem] border border-[#DCE3F2] bg-white">
       <div className="flex flex-col items-center px-6 pb-2 pt-10 text-center sm:px-10">
-        <ProofOfStudentCard issuedAt={cardIssuedDate} expiresAt={cardExpiresDate} />
+        <ProofOfStudentCard issuedAt={cardIssuedDate} expiresAt={cardExpiresDate} autoFlip={false} />
         <span className="mt-6 text-xl font-semibold tracking-tight text-[#112252]">Verified Student</span>
       </div>
 
       <dl className="divide-y divide-[#DCE3F2] px-6 py-2 sm:px-10">
         <CredentialRow label="Verified by" value="StudentProof" />
-        <CredentialRow label="Issued" value={issuedDate} />
-        <CredentialRow label="Expires" value={expiresDate} />
         <CredentialRow
           label="Status"
           value={

@@ -8,16 +8,19 @@ type ProofOfStudentCardProps = {
   issuedAt?: string;
   expiresAt?: string;
   className?: string;
+  autoFlip?: boolean;
 };
 
 export function ProofOfStudentCard({
   issuedAt = "dd/mm/yy",
   expiresAt = "dd/mm/yy",
   className,
+  autoFlip = true,
 }: ProofOfStudentCardProps) {
   const [showBack, setShowBack] = useState(false);
 
   useEffect(() => {
+    if (!autoFlip) return;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (reducedMotion.matches) return;
 
@@ -26,7 +29,7 @@ export function ProofOfStudentCard({
     }, 3000);
 
     return () => window.clearInterval(interval);
-  }, []);
+  }, [autoFlip]);
 
   return (
     <button
