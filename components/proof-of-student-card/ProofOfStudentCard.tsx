@@ -26,7 +26,7 @@ export function ProofOfStudentCard({
 
     const interval = window.setInterval(() => {
       setShowBack((current) => !current);
-    }, 3000);
+    }, 2000);
 
     return () => window.clearInterval(interval);
   }, [autoFlip]);

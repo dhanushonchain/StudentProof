@@ -14,7 +14,7 @@ export function WebsiteNav({ onProofClick }: { onProofClick?: () => void }) {
 
       <nav className={styles.navigation} aria-label="Main navigation">
         <Link href="/sdk" className={styles.navLink}>SDK</Link>
-        <Link href="/docs" className={styles.navLink}>DOCS</Link>
+        <Link href="/docs" className={styles.navLink}>Docs</Link>
         {onProofClick ? <ProofOfStudentButton onClick={onProofClick} /> : <ProofOfStudentButton href="/#student-credential-preview" />}
       </nav>
     </header>

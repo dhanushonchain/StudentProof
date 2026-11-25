@@ -31,7 +31,7 @@ export function DashNavigation({
             {onDashboard ? "Home" : "Dashboard"}
           </Link>
           <Link href="/dashboard?view=wallet" className={styles.link} aria-current={currentSection === "wallet" ? "page" : undefined}>Wallet</Link>
-          <Link href="/docs" className={styles.link}>DOCS</Link>
+          <Link href="/docs" className={styles.link}>Docs</Link>
         </nav>
         <ProfileMenu user={user} />
       </div>
