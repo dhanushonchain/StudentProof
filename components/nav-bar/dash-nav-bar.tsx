@@ -22,7 +22,7 @@ export function DashNavigation({
   return (
     <header className={styles.header}>
       <div className={styles.inner}>
-        <Link href={onDashboard ? "/dashboard" : "/"} className={styles.brand} aria-label={onDashboard ? "Student dashboard" : "StudentProof home"}>
+        <Link href="/" className={styles.brand} aria-label="StudentProof home">
           <Image src="/figma-home/logo-mark.svg" alt="" width={50} height={31} priority />
         </Link>
 
