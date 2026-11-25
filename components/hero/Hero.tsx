@@ -191,6 +191,7 @@ export default function PrismaHero({ user = null }: { user?: ProfileMenuUser | n
                 <a href="https://www.instagram.com/studentproof.app"><Image src={asset("footer-instagram")} alt="" width={24} height={24} /></a>
                 <span title="LinkedIn link coming soon"><Image src={asset("footer-linkedin")} alt="" width={24} height={24} /></span>
               </div>
+              <a className={styles.contactLink} href="mailto:getstudentproof@gmail.com">Contact us: getstudentproof@gmail.com</a>
             </div>
           </div>
           <div className={styles.footerDivider} />

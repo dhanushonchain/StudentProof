@@ -25,20 +25,19 @@ export default function DocsContent() {
         <section className={styles.hero} aria-labelledby="docs-title">
           <div>
             <p className={styles.eyebrow}>StudentProof documentation</p>
-            <h1 id="docs-title">A clearer way to prove you&apos;re a student.</h1>
+            <h1 id="docs-title">A Easy way to prove you&apos;re a student.</h1>
             <p className={styles.heroLead}>Understand how verification works, what your credential means, and how another application can check it.</p>
             <div className={styles.heroActions}>
               <a className={styles.primaryAction} href="#student-journey">How verification works <ArrowRight size={17} aria-hidden="true" /></a>
               <Link className={styles.secondaryAction} href="/sdk">Developer guide <ArrowRight size={17} aria-hidden="true" /></Link>
             </div>
-            <p className={styles.heroNote}>Current verification supports the University of Mumbai SAMARTH portal and issues credentials on Avalanche Fuji testnet.</p>
           </div>
           <div className={styles.heroVisual} aria-label="StudentProof verification sequence">
             <div className={styles.visualHeader}><span className={styles.visualDot} />How a proof becomes a credential</div>
             <div className={styles.visualSteps}>
               <div><Fingerprint size={20} aria-hidden="true" /><span>Google account</span><Check size={16} aria-hidden="true" /></div>
-              <div><ShieldCheck size={20} aria-hidden="true" /><span>SAMARTH proof</span><Check size={16} aria-hidden="true" /></div>
-              <div><Wallet size={20} aria-hidden="true" /><span>Fuji credential</span><Check size={16} aria-hidden="true" /></div>
+              <div><ShieldCheck size={20} aria-hidden="true" /><span>University portal proof</span><Check size={16} aria-hidden="true" /></div>
+              <div><Wallet size={20} aria-hidden="true" /><span>Blockchain credential</span><Check size={16} aria-hidden="true" /></div>
             </div>
             <p className={styles.visualFooter}>Credential validity is checked again when an application requests your status.</p>
           </div>
