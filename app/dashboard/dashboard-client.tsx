@@ -704,10 +704,9 @@ function CredentialCard({
     <section className="overflow-hidden rounded-[2rem] border border-[#DCE3F2] bg-white">
       <div className="flex flex-col items-center px-6 pt-5 text-center sm:px-10">
         <ProofOfStudentCard issuedAt={cardIssuedDate} expiresAt={cardExpiresDate} autoFlip={false} />
-        <span className="mt-4 text-xl font-semibold tracking-tight text-[#112252]">Verified Student</span>
       </div>
 
-      <dl className="mx-auto w-full max-w-xl divide-y divide-[#DCE3F2] px-6 pb-4 pt-1 sm:px-8">
+      <dl className="mx-auto w-full max-w-xl divide-y divide-[#DCE3F2] px-6 pb-4 pt-5 sm:px-8">
         <CredentialRow label="Verified by" value="StudentProof" />
         <CredentialRow
           label="Status"
