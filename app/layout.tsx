@@ -16,9 +16,9 @@ export const metadata: Metadata = {
   title: "StudentProof",
   description: "Proof your students",
   icons: {
-    icon: "/favicon.svg",
-    shortcut: "/favicon.svg",
-    apple: "/favicon.svg",
+    icon: [{ url: "/favicon.png", type: "image/png", sizes: "192x192" }],
+    shortcut: "/favicon.png",
+    apple: [{ url: "/favicon.png", type: "image/png", sizes: "192x192" }],
   },
 };
 
