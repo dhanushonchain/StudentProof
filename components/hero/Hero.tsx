@@ -1,269 +1,202 @@
 "use client";
 
-import { motion, useInView } from "framer-motion";
-import { ArrowRight } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { DocsModal } from "@/app/docs/page";
-import { LoginModal } from "@/app/login/page";
-import { ProfileMenu, type ProfileMenuUser } from "@/components/profile-menu/profile-menu";
+import { useEffect, useState } from "react";
+import { LoginModal } from "@/app/login/LoginModal";
+import type { ProfileMenuUser } from "@/components/profile-menu/profile-menu";
+import { DashNavigation } from "@/components/nav-bar/dash-nav-bar";
+import { ProofOfStudentCard } from "@/components/proof-of-student-card/ProofOfStudentCard";
+import { WebsiteNav } from "@/components/website-nav/WebsiteNav";
+import styles from "./Hero.module.css";
 
-/* ---------------- WordsPullUp ---------------- */
-interface WordsPullUpProps {
-  text: string;
-  className?: string;
-  showAsterisk?: boolean;
-  style?: React.CSSProperties;
-}
+const asset = (name: string) => `/figma-home/${name}.svg`;
+const exampleEmails = ["anymail@gmail.com", "anymail@clg.edu" ,"dhanush@gmail.com", "dhanush@clg.edu"];
 
-export const WordsPullUp = ({ text, className = "", showAsterisk = false, style }: WordsPullUpProps) => {
-  const ref = useRef<HTMLDivElement>(null);
-  const isInView = useInView(ref, { once: true });
-  const words = text.split(" ");
-
-  return (
-    <div ref={ref} className={`inline-flex flex-wrap ${className}`} style={style}>
-      {words.map((word, i) => {
-        const isLast = i === words.length - 1;
-        return (
-          <motion.span
-            key={i}
-            initial={{ y: 20, opacity: 0 }}
-            animate={isInView ? { y: 0, opacity: 1 } : {}}
-            transition={{ duration: 0.6, delay: i * 0.08, ease: [0.16, 1, 0.3, 1] }}
-            className="inline-block relative"
-            style={{ marginRight: isLast ? 0 : "0.25em" }}
-          >
-            {word}
-            {showAsterisk && isLast && (
-              <span className="absolute top-[0.65em] -right-[0.3em] text-[0.31em]">*</span>
-            )}
-          </motion.span>
-        );
-      })}
-    </div>
-  );
-};
-
-/* ---------------- WordsPullUpMultiStyle ---------------- */
-interface Segment {
-  text: string;
-  className?: string;
-}
-
-interface WordsPullUpMultiStyleProps {
-  segments: Segment[];
-  className?: string;
-  style?: React.CSSProperties;
-}
-
-export const WordsPullUpMultiStyle = ({ segments, className = "", style }: WordsPullUpMultiStyleProps) => {
-  const ref = useRef<HTMLDivElement>(null);
-  const isInView = useInView(ref, { once: true });
-
-  const words: { word: string; className?: string }[] = [];
-  segments.forEach((seg) => {
-    seg.text.split(" ").forEach((w) => {
-      if (w) words.push({ word: w, className: seg.className });
-    });
-  });
-
-  return (
-    <div ref={ref} className={`inline-flex flex-wrap justify-center ${className}`} style={style}>
-      {words.map((w, i) => (
-        <motion.span
-          key={i}
-          initial={{ y: 20, opacity: 0 }}
-          animate={isInView ? { y: 0, opacity: 1 } : {}}
-          transition={{ duration: 0.6, delay: i * 0.08, ease: [0.16, 1, 0.3, 1] }}
-          className={`inline-block ${w.className ?? ""}`}
-          style={{ marginRight: "0.25em" }}
-        >
-          {w.word}
-        </motion.span>
-      ))}
-    </div>
-  );
-};
-
-/* ---------------- Hero ---------------- */
-const navItems = [
-  { label: "DOCS", href: "/docs" },
-  { label: "SDK", href: "/sdk" },
-  { label: "GitHub", href: "https://github.com/dhanush-devx/StudentProof.git" },
+const steps = [
+  { number: "01", title: "Sign in", description: "Use your personal or university Google account." },
+  { number: "02", title: "Verify Enrollment", description: "Securely authenticate through your university portal." },
+  { number: "03", title: "Get Your Proof", description: <>Receive a reusable student credential powered by <span className={styles.avalancheText}>Avalanche</span>.</> },
 ];
 
-const PrismaHero = ({ user = null }: { user?: ProfileMenuUser | null }) => {
-  const [showLogin, setShowLogin] = useState(false);
-  const [showDocs, setShowDocs] = useState(false);
-  const [docsInitialPath, setDocsInitialPath] = useState<"/docs" | "/sdk">("/docs");
+const benefits = [
+  { eyebrow: "01 / LESS FRICTION", title: "No Paperwork", description: "Verify without uploading student IDs or enrollment documents." },
+  { eyebrow: "02 / MORE ACCESS", title: "Any Google Account", description: "No university-issued .edu email required." },
+  { eyebrow: "03 / ONE PROOF", title: "Verify Once", description: "Verify your enrollment once and reuse your active credential across participating applications." },
+  { eyebrow: "04 / YOUR PRIVACY", title: "Privacy First", description: "Applications receive your verification status without needing your student ID or university enrollment details." },
+];
 
-  // Returning from the developer sign-in (BusinessLoginButton → /?sdk=1):
-  // reopen the SDK modal in place, then drop the param so refresh stays clean.
+const attributes = [
+  { title: "Non-transferable", description: "Bound to the student's assigned wallet." },
+  { title: "Reusable", description: "Accepted by participating applications." },
+  { title: "Time-limited", description: "Valid for one year from issuance." },
+  { title: "On Avalanche", description: "Credential status recorded on Fuji testnet.", highlightAvalanche: true },
+];
+
+export default function PrismaHero({ user = null }: { user?: ProfileMenuUser | null }) {
+  const [showLogin, setShowLogin] = useState(false);
+  const [exampleEmailIndex, setExampleEmailIndex] = useState(0);
+
+  useEffect(() => {
+    const interval = window.setInterval(() => {
+      setExampleEmailIndex((current) => (current + 1) % exampleEmails.length);
+    }, 1000);
+
+    return () => window.clearInterval(interval);
+  }, []);
+
+  // Preserve developer callbacks and open sign-in after navigating from a public page.
   useEffect(() => {
     const url = new URL(window.location.href);
-    if (url.searchParams.get("sdk") !== "1") return;
-    // One-time sync from the URL on mount; a lazy initializer would mismatch SSR.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setDocsInitialPath("/sdk");
-    setShowDocs(true);
-    url.searchParams.delete("sdk");
+    if (url.searchParams.get("sdk") === "1") {
+      window.location.replace("/sdk");
+      return;
+    }
+    if (url.searchParams.get("verify") !== "1") return;
+    url.searchParams.delete("verify");
     window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+    const timer = window.setTimeout(() => setShowLogin(true), 0);
+    return () => window.clearTimeout(timer);
   }, []);
+
+  const verificationAction = user ? () => { window.location.href = "/dashboard"; } : () => setShowLogin(true);
 
   return (
     <>
       {showLogin && <LoginModal onClose={() => setShowLogin(false)} />}
-      {showDocs && <DocsModal initialPath={docsInitialPath} onClose={() => setShowDocs(false)} />}
-      <section className="h-screen w-full">
-        <div className="relative h-full w-full overflow-hidden">
-          
-          {/* Mobile background image (phones) — shown below the md breakpoint
-              only (md:hidden), so desktop browsers never fetch it. Cover +
-              center fills narrow viewports without distortion; the shared
-              noise/gradient overlays below keep text readable. */}
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 bg-[url(/phone-bg.png)] bg-cover bg-center bg-no-repeat md:hidden"
-          />
 
-          {/* Background video (laptop/desktop) — hidden below md, and the
-              source's media query keeps mobile browsers from downloading
-              the video at all. Desktop playback behavior is unchanged. */}
-          <video
-            autoPlay
-            loop
-            muted
-            playsInline
-            aria-hidden="true"
-            className="absolute inset-0 hidden h-full w-full object-cover md:block"
-          >
-            <source src="/hero.mp4" type="video/mp4" media="(min-width: 768px)" />
-          </video>
+      <main className={styles.home}>
+        {user ? <DashNavigation context="home" user={user} /> : <WebsiteNav onProofClick={() => document.getElementById("student-credential-preview")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })} />}
 
-          {/* Noise overlay */}
-          <div className="noise-overlay pointer-events-none absolute inset-0 opacity-[0.7] mix-blend-overlay" />
-
-          {/* Gradient overlay */}
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/60" />
-
-          {/* Navbar */}
-          {!showDocs ? (
-            <nav className="absolute left-1/2 top-0 z-20 -translate-x-1/2">
-              <div className="relative flex h-8 items-center gap-3 rounded-b-2xl bg-black px-4 sm:gap-6 md:gap-12 md:rounded-b-3xl md:px-8 lg:gap-14">
-                {user && (
-                  <Link
-                    href="/dashboard"
-                    className="text-[10px] transition-colors sm:text-xs md:text-sm"
-                    style={{ color: "rgba(225, 224, 204, 0.8)" }}
-                  >
-                    Dashboard
-                  </Link>
-                )}
-                {navItems.map((item) => {
-                  // DOCS/SDK open the in-page docs modal (same behavior
-                  // for both) — the SDK tab renders the real SDK access
-                  // UI inside the modal.
-                  const isDocsSurface = item.href === "/docs" || item.href === "/sdk";
-
-                  if (isDocsSurface) {
-                    return (
-                      <button
-                        key={item.label}
-                        type="button"
-                        onClick={() => {
-                          setDocsInitialPath(item.href as "/docs" | "/sdk");
-                          setShowDocs(true);
-                        }}
-                        className="text-[10px] transition-colors sm:text-xs md:text-sm"
-                        style={{ color: "rgba(225, 224, 204, 0.8)" }}
-                      >
-                        {item.label}
-                      </button>
-                    );
-                  }
-
-                  return (
-                    <Link
-                      key={item.label}
-                      href={item.href}
-                      className="text-[10px] transition-colors sm:text-xs md:text-sm"
-                      style={{ color: "rgba(225, 224, 204, 0.8)" }}
-                    >
-                      {item.label}
-                    </Link>
-                  );
-                })}
-                {user && <ProfileMenu user={user} inline />}
+        <section className={styles.hero} aria-labelledby="home-heading">
+          <div className={styles.heroInner}>
+            <div className={styles.heroCopy}>
+              <h1 id="home-heading">Student Verification, Without Paperwork.</h1>
+              <p className={styles.heroLead}>Verify your enrollment directly through your university portal and receive a reusable credential built on <span className={styles.avalancheText}>Avalanche</span>.</p>
+              <p className={styles.heroSupport}>Use any Google account, <span className={styles.exampleEmail}>{exampleEmails[exampleEmailIndex]}</span></p>
+              <div className={styles.heroActions}>
+                <button type="button" className={styles.buttonPrimary} onClick={verificationAction}>Verify Student Status</button>
+                <Link href="/sdk" className={styles.buttonOutline}>For Developers</Link>
               </div>
-            </nav>
-          ) : null}
+            </div>
+            <div className={styles.heroGraphic}>
+              <ProofOfStudentCard />
+            </div>
+          </div>
+        </section>
 
-          {/* Hero content */}
-          <div className="absolute bottom-0 left-0 right-0 px-4 pb-10 sm:px-6 md:px-10">
-            <div className="grid grid-cols-12 items-end gap-4">
-              
-              <div className="col-span-12 lg:col-span-8">
-                <h1
-                  className="leading-none"
-                >
-                  <motion.div
-                    initial={{ y: 20, opacity: 0 }}
-                    animate={{ y: 0, opacity: 1 }}
-                    transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-                    className="w-[88vw] max-w-[920px] sm:w-[78vw] lg:w-[50vw]"
-                  >
-                    <Image
-                      src="/StudentProof.svg"
-                      alt="StudentProof"
-                      width={311}
-                      height={65}
-                      priority
-                      className="h-auto w-full"
-                    />
-                  </motion.div>
-                </h1>
+        <div className={styles.attribution}>Built on&nbsp;<span className={styles.avalancheText}>Avalanche</span></div>
+
+        <section className={styles.stepsSection} aria-labelledby="steps-heading">
+          <div className={styles.sectionInner}>
+            <h2 id="steps-heading">Verification just got Simpler &amp; Easier</h2>
+            <p className={styles.stepsSubheading}>With Just 3 Steps</p>
+            <ol className={styles.stepGrid}>
+              {steps.map((step) => (
+                <li key={step.number} className={styles.stepCard}>
+                  <span className={styles.stepNumber}>{step.number}</span>
+                  <h3>{step.title}</h3>
+                  <p>{step.description}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        <section className={styles.benefitsSection} id="why-studentproof" aria-labelledby="benefits-heading">
+          <div className={styles.sectionInner}>
+            <h2 id="benefits-heading">Student Verification, Reimagined.</h2>
+            <p className={styles.sectionSubtitle}>Less paperwork. More privacy. One reusable proof.</p>
+            <div className={styles.benefitsGrid}>
+              {benefits.map((benefit) => (
+                <article key={benefit.eyebrow} className={styles.benefitCard}>
+                  <span>{benefit.eyebrow}</span>
+                  <h3>{benefit.title}</h3>
+                  <p>{benefit.description}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className={styles.credentialSection} id="student-credential-preview" aria-labelledby="credential-heading">
+          <div className={styles.credentialInner}>
+            <div className={styles.credentialPreview}><ProofOfStudentCard /></div>
+            <div className={styles.credentialDetails}>
+              <h2 id="credential-heading">Your Student Status. Verified.</h2>
+              <p className={styles.sectionSubtitle}>One credential. Multiple applications.</p>
+              <dl className={styles.attributeGrid}>
+                {attributes.map((attribute) => (
+                  <div key={attribute.title}>
+                    <dt>{attribute.highlightAvalanche ? <>On <span className={styles.avalancheText}>Avalanche</span></> : attribute.title}</dt>
+                    <dd>{attribute.description}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          </div>
+        </section>
+
+        <section className={styles.developerSection} aria-labelledby="developer-heading">
+          <div className={styles.developerInner}>
+            <div className={styles.developerCopy}>
+              <h2 id="developer-heading">Student Verification, Built Into Your App.</h2>
+              <p>Integrate reusable student verification without handling university credentials or sensitive enrollment information.</p>
+              <div className={styles.techLabels}><span>REST API</span><span>OAuth + PKCE</span><span>Reusable Credentials</span></div>
+              <Link href="/sdk" className={styles.textAction}>Explore Developer SDK →</Link>
+            </div>
+            <div className={styles.terminal} aria-label="Illustrative StudentProof API request and response">
+              <div className={styles.terminalHeader}>
+                <Image src={asset("window-controls")} alt="" width={42} height={10} />
+                <span>studentproof — terminal</span>
               </div>
-
-              <div className="col-span-12 flex flex-col gap-5 pb-2 lg:col-span-4 lg:-translate-x-12 lg:pb-4 xl:-translate-x-20">
-                
-                <motion.p
-                  initial={{ y: 20, opacity: 0 }}
-                  animate={{ y: 0, opacity: 1 }}
-                  transition={{ duration: 0.8, delay: 0.5, ease: [0.16, 1, 0.3, 1] }}
-                  className="text-xs text-[#E1E0CC] sm:text-sm md:text-base"
-                  style={{ lineHeight: 1.2 }}
-                >
-                  Millions of students do not have university email addresses. StudentProof replaces email-based verification with reusable on-chain Proof of Student. Verify once using your student ID and securely prove your student status anywhere.
-                </motion.p>
-
-                {!user && (
-                <motion.button
-                  initial={{ y: 20, opacity: 0 }}
-                  animate={{ y: 0, opacity: 1 }}
-                  transition={{
-                    duration: 0.8,
-                    delay: 0.7,
-                    ease: [0.16, 1, 0.3, 1],
-                  }}
-                  onClick={() => setShowLogin(true)}
-                  className="group inline-flex items-center gap-2 self-start rounded-full bg-[#F5F5F2] py-1 pl-5 pr-1 text-sm font-medium transition-all hover:gap-3 sm:text-base"
-                >
-                  Get Started
-
-                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-black transition-transform group-hover:scale-110 sm:h-10 sm:w-10">
-                    <ArrowRight className="h-4 w-4 text-[#E1E0CC]" />
-                  </span>
-                </motion.button>
-                )}
+              <div className={styles.terminalBody}>
+                <span className={styles.terminalCaption}>ILLUSTRATIVE REQUEST &amp; RESPONSE</span>
+                <pre><span className={styles.green}>$</span> curl <span className={styles.lightBlue}>-X GET</span> \<br />  <span className={styles.lightBlue}>&quot;https://studentproof.app/api/verify?wallet=0x...&quot;</span> \<br />  <span className={styles.lightBlue}>-H</span> &quot;x-api-key: <span className={styles.muted}>YOUR_API_KEY</span>&quot;<br /><br /><span className={styles.muted}>&gt; Verifying student credential...</span><br /><br />&#123;<br />  <span className={styles.lightBlue}>&quot;valid&quot;</span>: <span className={styles.green}>true</span><br />&#125;<br /><br /><span className={styles.green}>✓ Student verified</span></pre>
               </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+
+        <section className={styles.universitySection} aria-labelledby="university-heading">
+          <div className={styles.sectionInner}>
+            <h2 id="university-heading">Starting With Mumbai. Built for Everywhere.</h2>
+            <p>StudentProof currently supports verification through the University of Mumbai&apos;s student portal. Support for other universities is a future goal.</p>
+            <div className={styles.universityRow}><strong>University of Mumbai</strong><span>✓&nbsp; Supported</span></div>
+            <span className={styles.universityRequest} title="University requests are not available yet">Request Your University → <small>Coming soon</small></span>
+          </div>
+        </section>
+
+        <section className={styles.finalCta} aria-labelledby="final-heading">
+          <h2 id="final-heading">Your Student Status Deserves Better Proof.</h2>
+          <p>Verify once. Prove anywhere.</p>
+          <button type="button" className={styles.buttonWhite} onClick={verificationAction}>Get Verified →</button>
+        </section>
+
+        <footer className={styles.footer}>
+          <div className={styles.footerTop}>
+            <div className={styles.footerIdentity}>
+              <Link href="/" aria-label="StudentProof home"><Image src={asset("logo-mark")} alt="" width={50} height={31} /><strong>StudentProof</strong></Link>
+              <p>Student Verification, Without Paperwork</p>
+            </div>
+            <div className={styles.footerNavigation}>
+              <div className={styles.footerLinks}>
+                <Link href="/docs">Docs</Link>
+                <a href="#why-studentproof">About Us</a>
+                <Link href="/sdk">Developer</Link>
+                <Link href="/sdk">SDK</Link>
+              </div>
+              <div className={styles.socialIcons}>
+                <a href="https://x.com/StudentProofapp" target="_blank" rel="noopener noreferrer" aria-label="StudentProof on X"><Image src={asset("footer-twitter")} alt="" width={24} height={24} /></a>
+                <a href="https://www.instagram.com/studentproof.app"><Image src={asset("footer-instagram")} alt="" width={24} height={24} /></a>
+                <span title="LinkedIn link coming soon"><Image src={asset("footer-linkedin")} alt="" width={24} height={24} /></span>
+              </div>
+            </div>
+          </div>
+          <div className={styles.footerDivider} />
+          <p className={styles.footerBottom}>Built on <span className={styles.avalancheText}>Avalanche</span></p>
+        </footer>
+      </main>
     </>
   );
-};
-
-export default PrismaHero;
+}

@@ -1,0 +1,32 @@
+.action {
+  position: relative;
+  display: flex;
+  width: 185px;
+  height: 48px;
+  flex: none;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: "StudentProof Inter", Arial, sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.background { position: absolute; top: 4px; left: 0; display: block; max-width: none; }
+.label { position: relative; margin-left: 11px; color: #021f94; font-size: 14px; font-weight: 500; line-height: 22px; white-space: nowrap; }
+.arrow { position: absolute; top: 9px; right: 8px; display: flex; width: 30px; height: 30px; align-items: center; justify-content: center; border-radius: 50%; background: #000; pointer-events: none; transform-origin: center center; transition: transform .2s ease, box-shadow .2s ease; }
+.arrow img { display: block; max-width: none; }
+.action:hover .arrow, .action:focus-visible .arrow { transform: scale(1.16); box-shadow: 0 3px 10px rgba(0,0,0,.22); }
+.action:active .arrow { transform: scale(1.07); box-shadow: 0 1px 4px rgba(0,0,0,.18); }
+.action:focus-visible { outline: 3px solid #ff6c75; outline-offset: 3px; }
+
+@media (max-width: 650px) {
+  .action { width: 44px; height: 44px; overflow: hidden; border-radius: 50%; background: #fff; }
+  .background, .label { display: none; }
+  .arrow { top: 7px; right: 7px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arrow { transition: none; }
+}

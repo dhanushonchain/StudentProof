@@ -1,8 +1,10 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, LogOut } from "lucide-react";
+import { LogOut } from "lucide-react";
 import { signOut } from "next-auth/react";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import styles from "./ProfileMenu.module.css";
 
 export type ProfileMenuUser = {
   name: string;
@@ -10,100 +12,61 @@ export type ProfileMenuUser = {
   email?: string;
 };
 
-// inline: rendered at the right end of a nav pill. The menu opens as a row to
-// the right of the avatar, so it stays inside the bar's height and never
-// covers the tabs.
-export function ProfileMenu({ user, inline = false }: { user: ProfileMenuUser; inline?: boolean }) {
-  const initial = user.name.charAt(0).toUpperCase();
-  const avatarSize = inline ? "h-5 w-5" : "h-6 w-6";
-  const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
+export function ProfileMenu({ user }: { user: ProfileMenuUser }) {
+  const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement | null>(null);
+  const initial = user.name.charAt(0).toUpperCase();
 
   useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
-        setIsProfileMenuOpen(false);
-      }
+    function closeOnOutsideClick(event: MouseEvent) {
+      if (!menuRef.current?.contains(event.target as Node)) setOpen(false);
     }
-
-    window.addEventListener("mousedown", handleClickOutside);
-    return () => window.removeEventListener("mousedown", handleClickOutside);
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") setOpen(false);
+    }
+    document.addEventListener("mousedown", closeOnOutsideClick);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("mousedown", closeOnOutsideClick);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
   }, []);
 
-  const logout = (
-    <button
-      type="button"
-      role="menuitem"
-      onClick={async () => {
-        await fetch("/api/activity/logout", { method: "POST" }).catch(() => {});
-        signOut({ callbackUrl: "/" });
-      }}
-      className={
-        inline
-          ? "flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg px-1.5 py-1 text-xs transition-colors hover:bg-white/10 hover:text-white"
-          : "flex h-8 w-full items-center gap-1.5 rounded-xl px-1.5 text-left text-xs transition-colors hover:bg-white/10 hover:text-white"
-      }
-      style={{ color: "rgba(225, 224, 204, 0.8)" }}
-    >
-      <LogOut className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-      Logout
-    </button>
-  );
-
-  const email = user.email ? (
-    <p
-      className={inline ? "hidden min-w-0 max-w-[11rem] truncate text-xs sm:block" : "flex h-8 w-full items-center truncate px-1.5 text-xs"}
-      style={{ color: "rgba(225, 224, 204, 0.8)" }}
-      title={user.email}
-    >
-      {user.email}
-    </p>
-  ) : null;
+  async function logOut() {
+    await fetch("/api/activity/logout", { method: "POST" }).catch(() => {});
+    await signOut({ callbackUrl: "/" });
+  }
 
   return (
-    <div ref={menuRef} className={inline ? "flex h-8 items-center" : "fixed right-0 top-0 z-[70] w-14"}>
+    <div className={styles.container} ref={menuRef}>
       <button
         type="button"
-        className={`flex items-center justify-center gap-0.5 bg-black px-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E1E0CC] ${
-          inline ? "h-8 shrink-0" : "h-10 w-full rounded-bl-2xl py-2"
-        }`}
+        className={styles.trigger}
+        aria-label={`${user.name} account menu`}
         aria-haspopup="menu"
-        aria-expanded={isProfileMenuOpen}
-        onClick={() => setIsProfileMenuOpen((prev) => !prev)}
+        aria-expanded={open}
+        onClick={() => setOpen((value) => !value)}
       >
         {user.image ? (
-          <span
-            className={`${avatarSize} rounded-full bg-cover bg-center`}
-            style={{ backgroundImage: `url(${user.image})` }}
-            aria-label={`${user.name} profile photo`}
-          />
+          <span className={styles.photo} style={{ backgroundImage: `url(${user.image})` }} />
         ) : (
-          <span
-            className={`flex ${avatarSize} items-center justify-center rounded-full bg-[#E1E0CC] text-[10px] font-semibold text-[#09090B]`}
-          >
-            {initial}
-          </span>
-        )}
-        {isProfileMenuOpen ? (
-          <ChevronLeft className="h-3.5 w-3.5" style={{ color: "rgba(225, 224, 204, 0.8)" }} aria-hidden="true" />
-        ) : (
-          <ChevronRight className="h-3.5 w-3.5" style={{ color: "rgba(225, 224, 204, 0.8)" }} aria-hidden="true" />
+          <span className={styles.initial}>{initial}</span>
         )}
       </button>
-
-      {inline ? (
-        isProfileMenuOpen ? (
-          <div role="menu" className="flex h-8 items-center gap-2 pl-1 pr-1">
-            {email}
-            {logout}
+      {open && (
+        <div className={styles.menu} role="menu">
+          <div className={styles.identity}>
+            <strong>{user.name}</strong>
+            {user.email && <span title={user.email}>{user.email}</span>}
           </div>
-        ) : null
-      ) : isProfileMenuOpen ? (
-        <div role="menu" className="absolute right-0 z-30 mt-2 w-48 overflow-hidden rounded-2xl bg-black p-1 shadow-xl">
-          {email}
-          {logout}
+          <Link href="/dashboard?view=activity" role="menuitem" className={styles.menuLink} onClick={() => setOpen(false)}>
+            Activity
+          </Link>
+          <button type="button" role="menuitem" className={styles.logout} onClick={() => void logOut()}>
+            <LogOut size={16} aria-hidden="true" /> Sign out
+          </button>
         </div>
-      ) : null}
+      )}
     </div>
   );
 }

@@ -3,8 +3,9 @@ import { getRecentActivity } from "@/lib/activity-db";
 import { getCredentials, getLatestVerification } from "@/lib/verification-db";
 import { redirect } from "next/navigation";
 import DashboardClient, { type DashboardUser } from "./dashboard-client";
+import type { DashSection } from "@/components/nav-bar/dash-nav-bar";
 
-export default async function Dashboard() {
+export default async function Dashboard({ searchParams }: { searchParams: Promise<{ view?: string | string[] }> }) {
   const session = await auth();
 
   if (!session) {
@@ -39,9 +40,14 @@ export default async function Dashboard() {
   // the Snowtrace link pointed at the live contract rather than a value
   // frozen at mint time.
   const credentialContractAddress = process.env.STUDENT_CREDENTIAL_REGISTRY_ADDRESS ?? null;
+  const requestedView = (await searchParams).view;
+  const view = Array.isArray(requestedView) ? requestedView[0] : requestedView;
+  const initialSection: DashSection = view === "wallet" || view === "activity" ? view : "home";
 
   return (
     <DashboardClient
+      key={initialSection}
+      initialSection={initialSection}
       user={user}
       activity={activity}
       verification={verification}

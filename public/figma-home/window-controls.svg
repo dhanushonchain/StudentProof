@@ -1,0 +1,12 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="42" height="10" viewBox="0 0 42 10" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Window controls" clip-path="url(#clip0_0_33)">
+<circle id="Close" cx="5" cy="5" r="5" fill="#FF5F57"/>
+<circle id="Minimize" cx="21" cy="5" r="5" fill="#FEBC2E"/>
+<circle id="Zoom" cx="37" cy="5" r="5" fill="#28C840"/>
+</g>
+<defs>
+<clipPath id="clip0_0_33">
+<rect width="42" height="10" fill="white"/>
+</clipPath>
+</defs>
+</svg>

@@ -1,0 +1,230 @@
+.page {
+  min-height: 100vh;
+  background: #f5f7ff;
+  color: #112252;
+  font-family: "StudentProof Inter", Arial, sans-serif;
+}
+
+.stage {
+  display: flex;
+  min-height: calc(100vh - 72px);
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 40px 20px 62px;
+}
+
+.card,
+.errorCard {
+  width: min(100%, 620px);
+  border: 1px solid rgba(2, 31, 148, .14);
+  border-radius: 26px;
+  background: #fff;
+  box-shadow: 0 16px 45px rgba(2, 31, 148, .1);
+  text-align: center;
+}
+
+.card {
+  display: flex;
+  min-height: 620px;
+  flex-direction: column;
+  padding: 36px clamp(26px, 6vw, 54px) 30px;
+}
+
+.wordmark {
+  display: inline-block;
+  align-self: center;
+  color: #021f94;
+  font-family: "StudentProof Garamond", Georgia, serif;
+  font-size: clamp(38px, 6vw, 48px);
+  font-weight: 400;
+  line-height: 1.2;
+  text-decoration: none;
+}
+
+.wordmark:hover { color: #1539b9; }
+
+.introduction {
+  margin: auto 0 32px;
+}
+
+.context {
+  max-width: 46ch;
+  margin: 0 auto 15px;
+  color: #4c5f8b;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.context strong {
+  color: #021f94;
+  overflow-wrap: anywhere;
+}
+
+.introduction h1,
+.errorCard h1 {
+  margin: 0;
+  color: #021f94;
+  font-family: "StudentProof Garamond", Georgia, serif;
+  font-size: clamp(35px, 5.4vw, 44px);
+  font-weight: 700;
+  letter-spacing: -.025em;
+  line-height: 1.08;
+}
+
+.introduction > p:last-child {
+  max-width: 48ch;
+  margin: 20px auto 0;
+  color: #3d4e80;
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+.action {
+  width: 100%;
+}
+
+.googleButton {
+  display: grid;
+  width: 100%;
+  min-height: 56px;
+  grid-template-columns: 32px 1fr 32px;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  border: 1px solid #021f94;
+  border-radius: 28px;
+  background: #021f94;
+  color: #fff;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 20px;
+  text-align: center;
+  transition: background-color .18s ease, transform .18s ease;
+}
+
+.googleButton:hover {
+  background: #1539b9;
+  transform: translateY(-2px);
+}
+
+.googleButton:disabled {
+  cursor: wait;
+  opacity: .7;
+  transform: none;
+}
+
+.googleMark {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.googleMark svg { display: block; width: 22px; height: 22px; }
+.buttonSpacer { width: 32px; }
+.signInError { margin: 11px 0 0; color: #b42332; font-size: 13px; }
+
+.privacyNote {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin: 17px 0 0;
+  color: #3d4e80;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.privacyNote svg { flex: none; color: #021f94; }
+
+.newStudent {
+  margin-top: auto;
+  padding-top: 40px;
+}
+
+.newStudent p {
+  max-width: 47ch;
+  margin: 0 auto 7px;
+  color: #3d4e80;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.newStudent p strong { color: #021f94; }
+
+.newStudent a,
+.errorCard > a:last-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #021f94;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.newStudent a:hover,
+.errorCard > a:last-child:hover { color: #1539b9; }
+
+.stageNote {
+  margin: 0;
+  color: #4c5f8b;
+  font-size: 12px;
+  text-align: center;
+}
+
+.errorCard {
+  display: flex;
+  min-height: 430px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 36px clamp(26px, 6vw, 54px) 45px;
+}
+
+.errorIcon {
+  display: grid;
+  width: 50px;
+  height: 50px;
+  place-items: center;
+  margin: 35px auto 0;
+  border-radius: 50%;
+  background: #eaf0ff;
+  color: #021f94;
+}
+
+.errorCard > p {
+  max-width: 44ch;
+  margin: 0;
+  color: #3d4e80;
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.page a:focus-visible,
+.page button:focus-visible {
+  outline: 3px solid #e84142;
+  outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+  .stage { padding: 20px 16px 42px; }
+  .card { min-height: min(620px, calc(100dvh - 110px)); gap: 24px; padding: 30px 24px; }
+  .introduction { margin: auto 0 12px; }
+  .introduction > p:last-child { font-size: 14px; }
+  .newStudent { padding-top: 14px; }
+  .privacyNote { align-items: flex-start; text-align: left; }
+  .errorCard { min-height: 430px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .googleButton { transition: none; }
+  .googleButton:hover { transform: none; }
+}

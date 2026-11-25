@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import type { DeveloperOAuthClientDTO } from "@/lib/sdk-client-policy";
 import BusinessLoginButton from "@/app/api/auth/BusinessLoginButton";
 
-const CREAM = "#E1E0CC";
+const CREAM = "#021F94";
 
 type OAuthPanelState =
   | { status: "loading" }
@@ -275,7 +275,7 @@ export default function DeveloperOAuthPanel({ businessId }: { businessId?: strin
           <h2 className="text-lg font-semibold" style={{ color: CREAM }}>
             Sign in with StudentProof
           </h2>
-          <p className="mt-1 text-sm leading-6" style={{ color: `${CREAM}85` }}>
+          <p className="mt-1 text-sm leading-6" style={{ color: "var(--sp-muted-text)" }}>
             Register your website to allow students to authenticate with “Sign in with StudentProof”.
           </p>
         </div>
@@ -288,7 +288,7 @@ export default function DeveloperOAuthPanel({ businessId }: { businessId?: strin
               setFormError(null);
             }}
             className="shrink-0 rounded-xl px-5 py-2.5 text-sm font-semibold transition hover:opacity-80"
-            style={{ background: CREAM, color: "#050608" }}
+            style={{ background: CREAM, color: "#FFFFFF" }}
           >
             {showRegisterForm ? "Close registration" : "Register application"}
           </button>
@@ -298,17 +298,17 @@ export default function DeveloperOAuthPanel({ businessId }: { businessId?: strin
       {!businessId && (
         <div
           className="rounded-xl p-8 text-center"
-          style={{ border: `1px solid ${CREAM}15`, background: "#09090B" }}
+          style={{ border: `1px solid ${CREAM}15`, background: "#F5F7FF" }}
         >
           <p className="mb-2 text-base font-semibold" style={{ color: CREAM }}>
             Developer sign-in required
           </p>
-          <p className="mx-auto mb-6 max-w-md text-sm leading-6" style={{ color: `${CREAM}75` }}>
+          <p className="mx-auto mb-6 max-w-md text-sm leading-6" style={{ color: "var(--sp-muted-text)" }}>
             Sign in with Google to self-register your OAuth applications, generate client credentials,
             and configure allowed redirect URIs.
           </p>
           <div className="mx-auto max-w-xs">
-            <BusinessLoginButton />
+            <BusinessLoginButton flow="oauth" />
           </div>
         </div>
       )}
@@ -317,12 +317,12 @@ export default function DeveloperOAuthPanel({ businessId }: { businessId?: strin
       {revealedSecret && (
         <div
           className="mb-8 rounded-xl p-6 shadow-xl"
-          style={{ border: `1px solid ${CREAM}35`, background: "#09090B" }}
+          style={{ border: `1px solid ${CREAM}35`, background: "#F5F7FF" }}
         >
           <div className="flex items-center gap-2 mb-3">
             <span
               className="inline-block h-2 w-2 rounded-full"
-              style={{ background: "#9FD9A8" }}
+              style={{ background: "#137547" }}
             />
             <p className="text-sm font-semibold" style={{ color: CREAM }}>
               {revealedSecret.isRotation
@@ -330,20 +330,20 @@ export default function DeveloperOAuthPanel({ businessId }: { businessId?: strin
                 : `Application "${revealedSecret.name}" registered successfully`}
             </p>
           </div>
-          <p className="mb-5 text-xs leading-5" style={{ color: `${CREAM}80` }}>
+          <p className="mb-5 text-xs leading-5" style={{ color: "var(--sp-muted-text)" }}>
             Copy your credentials now. For security, your client secret is stored as a cryptographic hash
-            and <strong className="text-white">will never be shown again</strong>.
+            and <strong className="text-[#021F94]">will never be shown again</strong>.
           </p>
 
           <div className="space-y-4">
             <div>
-              <label className="block text-xs font-medium uppercase tracking-wider mb-1" style={{ color: `${CREAM}60` }}>
+              <label className="block text-xs font-medium uppercase tracking-wider mb-1" style={{ color: "var(--sp-muted-text)" }}>
                 Client ID
               </label>
               <div className="flex items-center gap-2">
                 <div
                   className="flex-1 rounded-xl p-3 font-mono text-xs break-all"
-                  style={{ border: `1px solid ${CREAM}20`, background: "#050608", color: CREAM }}
+                  style={{ border: `1px solid ${CREAM}20`, background: "#FFFFFF", color: CREAM }}
                 >
                   {revealedSecret.clientId}
                 </div>
@@ -359,13 +359,13 @@ export default function DeveloperOAuthPanel({ businessId }: { businessId?: strin
             </div>
 
             <div>
-              <label className="block text-xs font-medium uppercase tracking-wider mb-1" style={{ color: `${CREAM}60` }}>
+              <label className="block text-xs font-medium uppercase tracking-wider mb-1" style={{ color: "var(--sp-muted-text)" }}>
                 Client Secret (Shown once)
               </label>
               <div className="flex items-center gap-2">
                 <div
                   className="flex-1 rounded-xl p-3 font-mono text-xs break-all"
-                  style={{ border: `1px solid ${CREAM}25`, background: "#050608", color: "#9FD9A8" }}
+                  style={{ border: `1px solid ${CREAM}25`, background: "#FFFFFF", color: "#137547" }}
                 >
                   {revealedSecret.clientSecret}
                 </div>
@@ -386,7 +386,7 @@ export default function DeveloperOAuthPanel({ businessId }: { businessId?: strin
               type="button"
               onClick={() => setRevealedSecret(null)}
               className="text-xs underline transition hover:opacity-80"
-              style={{ color: `${CREAM}65` }}
+              style={{ color: "var(--sp-muted-text)" }}
             >
               I&apos;ve safely saved my client credentials — dismiss
             </button>
@@ -399,14 +399,14 @@ export default function DeveloperOAuthPanel({ businessId }: { businessId?: strin
         <form
           onSubmit={(e) => void handleRegister(e)}
           className="mb-8 rounded-xl p-6"
-          style={{ border: `1px solid ${CREAM}25`, background: "#09090B" }}
+          style={{ border: `1px solid ${CREAM}25`, background: "#F5F7FF" }}
         >
           <h3 className="text-base font-semibold mb-4" style={{ color: CREAM }}>
             Register new OAuth application
           </h3>
 
           {formError && (
-            <p className="mb-4 rounded-lg p-3 text-xs" style={{ background: "#F0A3A315", color: "#F0A3A3", border: "1px solid #F0A3A330" }}>
+            <p className="mb-4 rounded-lg p-3 text-xs" style={{ background: "#B4233215", color: "#B42332", border: "1px solid #B4233230" }}>
               {formError}
             </p>
           )}
@@ -414,7 +414,7 @@ export default function DeveloperOAuthPanel({ businessId }: { businessId?: strin
           <div className="space-y-4">
             <div>
               <label className="block text-xs font-medium mb-1.5" style={{ color: CREAM }}>
-                Application name <span style={{ color: `${CREAM}50` }}>*</span>
+                Application name <span style={{ color: "var(--sp-muted-text)" }}>*</span>
               </label>
               <input
                 type="text"
@@ -426,14 +426,14 @@ export default function DeveloperOAuthPanel({ businessId }: { businessId?: strin
                 className="w-full rounded-xl border bg-transparent px-4 py-2.5 text-sm outline-none transition"
                 style={{ borderColor: `${CREAM}25`, color: CREAM }}
               />
-              <p className="mt-1 text-[11px]" style={{ color: `${CREAM}50` }}>
+              <p className="mt-1 text-[11px]" style={{ color: "var(--sp-muted-text)" }}>
                 The name presented to students on the consent screen.
               </p>
             </div>
 
             <div>
               <label className="block text-xs font-medium mb-1.5" style={{ color: CREAM }}>
-                Website URL <span style={{ color: `${CREAM}50` }}>*</span>
+                Website URL <span style={{ color: "var(--sp-muted-text)" }}>*</span>
               </label>
               <input
                 type="url"
@@ -445,14 +445,14 @@ export default function DeveloperOAuthPanel({ businessId }: { businessId?: strin
                 className="w-full rounded-xl border bg-transparent px-4 py-2.5 text-sm outline-none transition"
                 style={{ borderColor: `${CREAM}25`, color: CREAM }}
               />
-              <p className="mt-1 text-[11px]" style={{ color: `${CREAM}50` }}>
+              <p className="mt-1 text-[11px]" style={{ color: "var(--sp-muted-text)" }}>
                 Must be https (or http://localhost during development).
               </p>
             </div>
 
             <div>
               <label className="block text-xs font-medium mb-1.5" style={{ color: CREAM }}>
-                Allowed OAuth callback URL(s) <span style={{ color: `${CREAM}50` }}>*</span>
+                Allowed OAuth callback URL(s) <span style={{ color: "var(--sp-muted-text)" }}>*</span>
               </label>
               <textarea
                 required
@@ -463,7 +463,7 @@ export default function DeveloperOAuthPanel({ businessId }: { businessId?: strin
                 className="w-full rounded-xl border bg-transparent px-4 py-2.5 font-mono text-xs outline-none transition leading-5"
                 style={{ borderColor: `${CREAM}25`, color: CREAM }}
               />
-              <p className="mt-1 text-[11px]" style={{ color: `${CREAM}50` }}>
+              <p className="mt-1 text-[11px]" style={{ color: "var(--sp-muted-text)" }}>
                 One URL per line (or comma-separated). Exact-match allowlist byte-for-byte; no wildcards or open redirects.
               </p>
             </div>
@@ -485,7 +485,7 @@ export default function DeveloperOAuthPanel({ businessId }: { businessId?: strin
               type="submit"
               disabled={submitting}
               className="rounded-xl px-6 py-2.5 text-xs font-semibold transition hover:opacity-80 disabled:opacity-40"
-              style={{ background: CREAM, color: "#050608" }}
+              style={{ background: CREAM, color: "#FFFFFF" }}
             >
               {submitting ? "Registering…" : "Register application"}
             </button>
@@ -497,17 +497,17 @@ export default function DeveloperOAuthPanel({ businessId }: { businessId?: strin
       {editingClient && (
         <div
           className="mb-8 rounded-xl p-6"
-          style={{ border: `1px solid ${CREAM}30`, background: "#09090B" }}
+          style={{ border: `1px solid ${CREAM}30`, background: "#F5F7FF" }}
         >
           <h3 className="text-base font-semibold mb-2" style={{ color: CREAM }}>
             Manage URLs for {editingClient.name}
           </h3>
-          <p className="mb-4 text-xs" style={{ color: `${CREAM}70` }}>
+          <p className="mb-4 text-xs" style={{ color: "var(--sp-muted-text)" }}>
             Client ID: <code className="font-mono">{editingClient.clientId}</code>
           </p>
 
           {editError && (
-            <p className="mb-4 rounded-lg p-3 text-xs" style={{ background: "#F0A3A315", color: "#F0A3A3", border: "1px solid #F0A3A330" }}>
+            <p className="mb-4 rounded-lg p-3 text-xs" style={{ background: "#B4233215", color: "#B42332", border: "1px solid #B4233230" }}>
               {editError}
             </p>
           )}
@@ -539,7 +539,7 @@ export default function DeveloperOAuthPanel({ businessId }: { businessId?: strin
                 className="w-full rounded-xl border bg-transparent px-4 py-2.5 font-mono text-xs outline-none transition leading-5"
                 style={{ borderColor: `${CREAM}25`, color: CREAM }}
               />
-              <p className="mt-1 text-[11px]" style={{ color: `${CREAM}50` }}>
+              <p className="mt-1 text-[11px]" style={{ color: "var(--sp-muted-text)" }}>
                 One URL per line. Must match your integration&apos;s redirect_uri exactly.
               </p>
             </div>
@@ -560,7 +560,7 @@ export default function DeveloperOAuthPanel({ businessId }: { businessId?: strin
                 type="submit"
                 disabled={editSubmitting}
                 className="rounded-xl px-6 py-2.5 text-xs font-semibold transition hover:opacity-80 disabled:opacity-40"
-                style={{ background: CREAM, color: "#050608" }}
+                style={{ background: CREAM, color: "#FFFFFF" }}
               >
                 {editSubmitting ? "Saving…" : "Save changes"}
               </button>
@@ -570,7 +570,7 @@ export default function DeveloperOAuthPanel({ businessId }: { businessId?: strin
       )}
 
       {notice && (
-        <p className="mb-4 rounded-lg p-3 text-xs" style={{ background: "#F0A3A315", color: "#F0A3A3", border: "1px solid #F0A3A330" }}>
+        <p className="mb-4 rounded-lg p-3 text-xs" style={{ background: "#B4233215", color: "#B42332", border: "1px solid #B4233230" }}>
           {notice}
         </p>
       )}
@@ -578,15 +578,15 @@ export default function DeveloperOAuthPanel({ businessId }: { businessId?: strin
       {/* Applications List */}
       {businessId && state.status === "loading" && (
         <div className="py-8 text-center">
-          <p className="text-sm" style={{ color: `${CREAM}75` }}>
+          <p className="text-sm" style={{ color: "var(--sp-muted-text)" }}>
             Loading your registered applications…
           </p>
         </div>
       )}
 
       {businessId && state.status === "error" && (
-        <div className="rounded-xl p-6 text-center" style={{ border: `1px solid ${CREAM}15`, background: "#09090B" }}>
-          <p className="mb-4 text-sm" style={{ color: "#F0A3A3" }}>
+        <div className="rounded-xl p-6 text-center" style={{ border: `1px solid ${CREAM}15`, background: "#F5F7FF" }}>
+          <p className="mb-4 text-sm" style={{ color: "#B42332" }}>
             {state.message}
           </p>
           <button
@@ -605,12 +605,12 @@ export default function DeveloperOAuthPanel({ businessId }: { businessId?: strin
           {state.clients.length === 0 ? (
             <div
               className="rounded-xl p-8 text-center"
-              style={{ border: `1px solid ${CREAM}15`, background: "#09090B" }}
+              style={{ border: `1px solid ${CREAM}15`, background: "#F5F7FF" }}
             >
-              <p className="text-sm" style={{ color: `${CREAM}80` }}>
+              <p className="text-sm" style={{ color: "var(--sp-muted-text)" }}>
                 No OAuth applications registered yet.
               </p>
-              <p className="mt-1 text-xs" style={{ color: `${CREAM}50` }}>
+              <p className="mt-1 text-xs" style={{ color: "var(--sp-muted-text)" }}>
                 Click &ldquo;Register application&rdquo; above to get your Client ID and Client Secret.
               </p>
             </div>
@@ -626,7 +626,7 @@ export default function DeveloperOAuthPanel({ businessId }: { businessId?: strin
                     className="rounded-xl p-5"
                     style={{
                       border: `1px solid ${CREAM}15`,
-                      background: "#09090B",
+                      background: "#F5F7FF",
                       opacity: isRevoked ? 0.7 : 1,
                     }}
                   >
@@ -639,9 +639,9 @@ export default function DeveloperOAuthPanel({ businessId }: { businessId?: strin
                           <span
                             className="inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-medium"
                             style={{
-                              background: isRevoked ? "#F0A3A320" : "#9FD9A820",
-                              color: isRevoked ? "#F0A3A3" : "#9FD9A8",
-                              border: `1px solid ${isRevoked ? "#F0A3A340" : "#9FD9A840"}`,
+                              background: isRevoked ? "#B4233220" : "#13754720",
+                              color: isRevoked ? "#B42332" : "#137547",
+                              border: `1px solid ${isRevoked ? "#B4233240" : "#13754740"}`,
                             }}
                           >
                             {isRevoked ? `Revoked ${formatDate(client.revokedAt)}` : "Active"}
@@ -649,13 +649,13 @@ export default function DeveloperOAuthPanel({ businessId }: { businessId?: strin
                         </div>
 
                         {client.websiteUrl && (
-                          <p className="text-xs truncate mb-2" style={{ color: `${CREAM}60` }}>
+                          <p className="text-xs truncate mb-2" style={{ color: "var(--sp-muted-text)" }}>
                             Website:{" "}
                             <a
                               href={client.websiteUrl}
                               target="_blank"
                               rel="noreferrer noopener"
-                              className="underline hover:text-white"
+                              className="underline hover:text-[#021F94]"
                             >
                               {client.websiteUrl}
                             </a>
@@ -663,12 +663,12 @@ export default function DeveloperOAuthPanel({ businessId }: { businessId?: strin
                         )}
 
                         <div className="mt-3 flex flex-wrap items-center gap-2">
-                          <span className="text-xs font-mono" style={{ color: `${CREAM}60` }}>
+                          <span className="text-xs font-mono" style={{ color: "var(--sp-muted-text)" }}>
                             Client ID:
                           </span>
                           <code
                             className="rounded px-2 py-0.5 font-mono text-xs break-all select-all"
-                            style={{ background: "#050608", color: CREAM, border: `1px solid ${CREAM}20` }}
+                            style={{ background: "#FFFFFF", color: CREAM, border: `1px solid ${CREAM}20` }}
                           >
                             {client.clientId}
                           </code>
@@ -676,26 +676,26 @@ export default function DeveloperOAuthPanel({ businessId }: { businessId?: strin
                             type="button"
                             onClick={() => copyToClipboard(client.clientId, `list-id-${client.id}`)}
                             className="rounded px-2 py-0.5 text-[11px] border transition hover:opacity-80"
-                            style={{ borderColor: `${CREAM}30`, color: `${CREAM}80` }}
+                            style={{ borderColor: `${CREAM}30`, color: "var(--sp-muted-text)" }}
                           >
                             {copiedField === `list-id-${client.id}` ? "Copied" : "Copy ID"}
                           </button>
                         </div>
 
                         <div className="mt-3">
-                          <p className="text-[11px] uppercase tracking-wider mb-1" style={{ color: `${CREAM}50` }}>
+                          <p className="text-[11px] uppercase tracking-wider mb-1" style={{ color: "var(--sp-muted-text)" }}>
                             Allowed callback URLs ({client.redirectUris.length})
                           </p>
                           <ul className="space-y-1">
                             {client.redirectUris.map((uri, idx) => (
-                              <li key={idx} className="font-mono text-xs break-all" style={{ color: `${CREAM}80` }}>
+                              <li key={idx} className="font-mono text-xs break-all" style={{ color: "var(--sp-muted-text)" }}>
                                 • {uri}
                               </li>
                             ))}
                           </ul>
                         </div>
 
-                        <p className="mt-3 text-[11px]" style={{ color: `${CREAM}40` }}>
+                        <p className="mt-3 text-[11px]" style={{ color: "var(--sp-muted-text)" }}>
                           Created {formatDate(client.createdAt)}
                         </p>
                       </div>
@@ -733,7 +733,7 @@ export default function DeveloperOAuthPanel({ businessId }: { businessId?: strin
                             disabled={isActioning}
                             onClick={() => void handleRevoke(client)}
                             className="rounded-xl border px-3.5 py-1.5 text-xs font-medium transition hover:opacity-80 disabled:opacity-40"
-                            style={{ borderColor: "#F0A3A340", color: "#F0A3A3" }}
+                            style={{ borderColor: "#B4233240", color: "#B42332" }}
                           >
                             {isActioning ? "Revoking…" : "Revoke"}
                           </button>
@@ -748,7 +748,7 @@ export default function DeveloperOAuthPanel({ businessId }: { businessId?: strin
         </div>
       )}
 
-      <p className="mt-6 text-xs leading-5" style={{ color: `${CREAM}50` }}>
+      <p className="mt-6 text-xs leading-5" style={{ color: "var(--sp-muted-text)" }}>
         OAuth client secrets are stored only as SHA-256 hashes. Rotating a secret invalidates the prior secret immediately.
         Revoked applications cannot issue authorization codes or redeem access assertions.
       </p>

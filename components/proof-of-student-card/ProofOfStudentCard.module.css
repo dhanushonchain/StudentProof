@@ -1,0 +1,123 @@
+@font-face {
+  font-family: "StudentProof Card Guides";
+  src: url("/figma-home/edu-guides-latin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 500 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "StudentProof Card Garamond";
+  src: url("/figma-home/eb-garamond-latin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+.card {
+  position: relative;
+  display: block;
+  width: 300px;
+  height: 350px;
+  flex: none;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  border-radius: 25px;
+  background: #021f94;
+  box-shadow: 0 12px 24px rgba(2, 31, 148, .16);
+  color: #fff;
+  cursor: pointer;
+  text-align: left;
+  transition: box-shadow 350ms ease-in-out;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.backSide {
+  box-shadow: 0 97px 27px rgba(2, 31, 148, .01), 0 62px 25px rgba(2, 31, 148, .04), 0 35px 21px rgba(2, 31, 148, .15), 0 16px 16px rgba(2, 31, 148, .26), 0 4px 9px rgba(2, 31, 148, .29);
+}
+
+.card:focus-visible { outline: 3px solid #ff6c75; outline-offset: 5px; }
+
+.mark {
+  position: absolute;
+  top: 34px;
+  left: 25px;
+  display: block;
+  width: 250px;
+  height: 156px;
+  transition: top 350ms ease-in-out, left 350ms ease-in-out, width 350ms ease-in-out, height 350ms ease-in-out;
+}
+
+.backSide .mark { top: 19px; left: 100px; width: 100px; height: 63px; }
+
+.frontMark, .backMark {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transition: opacity 350ms ease-in-out;
+}
+
+.frontMark { opacity: 1; }
+.backMark { opacity: 0; }
+.backSide .frontMark { opacity: 0; }
+.backSide .backMark { opacity: 1; }
+
+.title {
+  position: absolute;
+  top: 207px;
+  left: 61px;
+  font-family: "StudentProof Card Guides", Georgia, serif;
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 100px;
+  white-space: nowrap;
+  transition: top 350ms ease-in-out, left 350ms ease-in-out;
+}
+
+.backSide .title { top: 80px; left: 62px; }
+
+.backBorder {
+  position: absolute;
+  box-sizing: border-box;
+  top: 13px;
+  left: 15px;
+  width: 271px;
+  height: 326px;
+  border: 2px solid #fff;
+  border-radius: 25px;
+  opacity: 0;
+  transition: opacity 350ms ease-in-out;
+}
+
+.details {
+  position: absolute;
+  top: 157px;
+  left: 44px;
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  transition: opacity 350ms ease-in-out;
+}
+
+.dateRow {
+  position: relative;
+  display: flex;
+  width: 222px;
+  height: 42px;
+  align-items: flex-start;
+  padding: 10px;
+  font-family: "StudentProof Card Garamond", Georgia, serif;
+  font-size: 16.879px;
+  font-weight: 500;
+  line-height: 70.33px;
+  white-space: nowrap;
+}
+
+.dateRow span:last-child { position: absolute; left: 139px; }
+.backSide .backBorder, .backSide .details { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .card, .mark, .frontMark, .backMark, .title, .backBorder, .details { transition-duration: 0.01ms; }
+}

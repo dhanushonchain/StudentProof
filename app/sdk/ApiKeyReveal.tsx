@@ -2,14 +2,14 @@
 
 import { useState } from "react";
 
-const CREAM = "#E1E0CC";
+const CREAM = "#021F94";
 
 export default function ApiKeyReveal({ apiKey }: { apiKey: string }) {
   const [copied, setCopied] = useState(false);
 
   return (
     <div>
-      <div className="rounded-xl p-4 text-left" style={{ border: `1px solid ${CREAM}20`, background: "#09090B" }}>
+      <div className="rounded-xl p-4 text-left" style={{ border: `1px solid ${CREAM}20`, background: "#F5F7FF" }}>
         <code className="block break-all font-mono text-sm" style={{ color: CREAM }}>
           {apiKey}
         </code>

@@ -1,52 +1,52 @@
 import Link from "next/link";
+import { auth } from "@/auth";
+import { DashNavigation } from "@/components/nav-bar/dash-nav-bar";
+import { WebsiteNav } from "@/components/website-nav/WebsiteNav";
+import type { ProfileMenuUser } from "@/components/profile-menu/profile-menu";
 import { getSdkClientByClientId } from "@/lib/sdk-store";
 import { assertAuthorizeRequest, parseSdkFlowParams, SdkRequestError } from "@/lib/sdk-validation";
+import { ArrowRight, LockKeyhole, ShieldCheck } from "lucide-react";
 import { ContinueWithGoogleButton } from "./connect-actions";
-
-const CREAM = "#E1E0CC";
+import styles from "./ConnectPage.module.css";
 
 function errorCopy(code: string): string {
   switch (code) {
     case "invalid_client":
-      return "Unknown application. Check the client_id your integration was given.";
+      return "We could not find this application. Ask its developer to check the StudentProof client ID.";
     case "invalid_state":
-      return "This authorization request is malformed. Please restart it from the application.";
+      return "The connection request is incomplete. Return to the application and start again.";
     default:
-      return "This authorization request is invalid. Please restart it from the application.";
+      return "The connection request could not be checked. Return to the application and start again.";
   }
 }
 
-// Entry point for third-party apps: /sdk/connect?client_id=…&redirect_uri=…
-// &state=…&mode=signin|signup&code_challenge=…&code_challenge_method=S256
-//
-// Only redirects back to the app when redirect_uri is registered AND every
-// other parameter fails validation; unknown clients or unregistered
-// redirect URIs render a local error card instead (there is nowhere safe
-// to send the user).
+// OAuth entry point. Validate the full request before rendering the relying
+// application's name or offering Google sign-in. Never redirect an invalid
+// request to an unregistered URI.
 export default async function ConnectPage({
   searchParams,
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const query = await searchParams;
+  const session = await auth();
+  const student: ProfileMenuUser | null = session && !session.user?.businessId
+    ? { name: session.user?.name ?? "Student", image: session.user?.image ?? null, email: session.user?.email ?? undefined }
+    : null;
 
-  let params: { clientId: string; redirectUri: string; state: string; mode: "signin" | "signup"; codeChallenge: string };
+  let params: ReturnType<typeof parseSdkFlowParams>;
   try {
     params = parseSdkFlowParams(query);
   } catch (error) {
     const code = error instanceof SdkRequestError ? error.message : "invalid_request";
-    return <FlowErrorCard copy={errorCopy(code)} />;
+    return <FlowErrorCard copy={errorCopy(code)} student={student} />;
   }
 
   const client = await getSdkClientByClientId(params.clientId);
   if (!client) {
-    return <FlowErrorCard copy={errorCopy("invalid_client")} />;
+    return <FlowErrorCard copy={errorCopy("invalid_client")} student={student} />;
   }
 
-  // Full gate: exact allowlist match + scheme policy. Any failure renders
-  // locally — redirecting error details back to the app is reserved for the
-  // explicit consent-denial path in POST /api/sdk/authorize, where the
-  // redirect URI has already been proven registered.
   try {
     assertAuthorizeRequest({
       clientId: params.clientId,
@@ -56,7 +56,7 @@ export default async function ConnectPage({
       env: process.env.NODE_ENV === "production" ? "production" : "development",
     });
   } catch {
-    return <FlowErrorCard copy={errorCopy("invalid_redirect")} />;
+    return <FlowErrorCard copy={errorCopy("invalid_redirect")} student={student} />;
   }
 
   const flowParams = {
@@ -67,71 +67,44 @@ export default async function ConnectPage({
     codeChallenge: params.codeChallenge,
   };
 
-  const cardStyle = {
-    border: `1px solid ${CREAM}15`,
-    background: `${CREAM}05`,
-  } as const;
-
   return (
-    <main className="flex min-h-screen items-center justify-center bg-white px-6 py-16">
-      <div className="relative w-full max-w-2xl overflow-hidden rounded-3xl bg-black">
-        <div className="p-10 text-center sm:p-12" style={{ background: "#050608", color: CREAM }}>
-          <h1 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">
-            {params.mode === "signup" ? "Create your student credential" : "Sign in with StudentProof"}
-          </h1>
-          <p className="mx-auto mt-4 max-w-md text-sm leading-7" style={{ color: `${CREAM}85` }}>
-            Verify your student status and unlock student benefits.
-          </p>
-
-          <div className="mx-auto mt-8 grid max-w-xl gap-4 text-left sm:grid-cols-2">
-            <div className="flex flex-col rounded-2xl p-6" style={cardStyle}>
-              <p className="mb-2 text-[0.7rem] uppercase tracking-[0.25em]" style={{ color: `${CREAM}60` }}>
-                Already verified?
-              </p>
-              <p className="mb-1 text-base font-semibold" style={{ color: CREAM }}>
-                Continue with verified email
-              </p>
-              <p className="mb-5 text-sm leading-7" style={{ color: `${CREAM}85` }}>
-                Sign in with Google using the account associated with your existing StudentProof account.
-              </p>
-              <div className="mt-auto">
-                <ContinueWithGoogleButton {...flowParams} />
-              </div>
-            </div>
-
-            <div className="flex flex-col rounded-2xl p-6" style={cardStyle}>
-              <p className="mb-2 text-[0.7rem] uppercase tracking-[0.25em]" style={{ color: `${CREAM}60` }}>
-                Not verified yet?
-              </p>
-              <p className="mb-1 text-base font-semibold" style={{ color: CREAM }}>
-                Verify my student status
-              </p>
-              <p className="mb-5 text-sm leading-7" style={{ color: `${CREAM}85` }}>
-                Continue to StudentProof to complete verification.
-              </p>
-              <Link
-                href="/dashboard"
-                className="mt-auto flex w-full items-center justify-center gap-3 rounded-xl border px-6 py-3 text-sm font-medium transition hover:opacity-80"
-                style={{ borderColor: `${CREAM}30`, color: CREAM }}
-              >
-                Go to verification
-              </Link>
-            </div>
+    <main className={styles.page}>
+      {student ? <DashNavigation context="other" user={student} /> : <WebsiteNav />}
+      <section className={styles.stage} aria-labelledby="connect-title">
+        <div className={styles.card}>
+          <Link href="/" className={styles.wordmark} aria-label="StudentProof home">StudentProof</Link>
+          <div className={styles.introduction}>
+            <p className={styles.context}>{params.mode === "signup" ? "Create an account for" : "Sign in to"} <strong>{client.name}</strong></p>
+            <h1 id="connect-title">Continue with<br />StudentProof</h1>
+            <p>Choose your Google account. We&apos;ll check your student credential, then ask you to approve sharing your status with {client.name}.</p>
+          </div>
+          <div className={styles.action}>
+            <ContinueWithGoogleButton {...flowParams} />
+            <p className={styles.privacyNote}><LockKeyhole size={16} aria-hidden="true" /> Your email and university details are not shared with {client.name}.</p>
+          </div>
+          <div className={styles.newStudent}>
+            <p><strong>New to StudentProof?</strong> Verify your enrollment first, then return to {client.name} to connect.</p>
+            <Link href="/dashboard">Go to student dashboard <ArrowRight size={16} aria-hidden="true" /></Link>
           </div>
         </div>
-      </div>
+        <p className={styles.stageNote}>You choose whether to share your status on the next screen.</p>
+      </section>
     </main>
   );
 }
 
-function FlowErrorCard({ copy }: { copy: string }) {
+function FlowErrorCard({ copy, student }: { copy: string; student: ProfileMenuUser | null }) {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-white px-6 py-16">
-      <div className="w-full max-w-lg rounded-3xl bg-black p-10 text-center sm:p-12" style={{ color: CREAM }}>
-        <h1 className="text-2xl font-semibold tracking-tight text-white">Authorization failed</h1>
-        <p className="mx-auto mt-3 max-w-md text-sm leading-7" style={{ color: `${CREAM}85` }}>
-          {copy}
-        </p>
+    <main className={styles.page}>
+      {student ? <DashNavigation context="other" user={student} /> : <WebsiteNav />}
+      <div className={styles.stage}>
+        <div className={styles.errorCard}>
+          <Link href="/" className={styles.wordmark} aria-label="StudentProof home">StudentProof</Link>
+          <span className={styles.errorIcon}><ShieldCheck size={26} aria-hidden="true" /></span>
+          <h1>Connection unavailable</h1>
+          <p>{copy}</p>
+          <Link href="/">Return to StudentProof <ArrowRight size={17} aria-hidden="true" /></Link>
+        </div>
       </div>
     </main>
   );

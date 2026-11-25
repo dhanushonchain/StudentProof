@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Copy, Check } from "lucide-react";
 
-const CREAM = "#E1E0CC";
+const CREAM = "#021F94";
 
 const AGENT_PROMPT = `# StudentProof SDK Integration
 
@@ -235,10 +235,10 @@ export default function AgentIntegrationPrompt() {
           <h2 className="text-lg font-semibold" style={{ color: CREAM }}>
             # StudentProof SDK Integration
           </h2>
-          <p className="mt-1 text-sm leading-6" style={{ color: `${CREAM}85` }}>
+          <p className="mt-1 text-sm leading-6" style={{ color: "var(--sp-muted-text)" }}>
             Copy this prompt and paste it into Cursor, Claude Code, or any other AI coding agent to generate a StudentProof integration in your codebase.
           </p>
-          <p className="mt-1 text-sm leading-6" style={{ color: `${CREAM}85` }}>
+          <p className="mt-1 text-sm leading-6" style={{ color: "var(--sp-muted-text)" }}>
             It covers both the wallet verification API and the walletless OAuth sign-in flow.
           </p>
         </div>
@@ -249,7 +249,7 @@ export default function AgentIntegrationPrompt() {
           </div>
         </button>
       </div>
-      <pre className="max-h-96 overflow-y-auto rounded-xl p-4 text-xs leading-5" style={{ background: "#09090B", border: `1px solid ${CREAM}20`, color: `${CREAM}80` }}>
+      <pre className="max-h-96 overflow-y-auto rounded-xl p-4 text-xs leading-5" style={{ background: "#111318", border: "1px solid rgba(255,255,255,.1)", color: "#edf0f5" }}>
         <code>{AGENT_PROMPT}</code>
       </pre>
     </div>

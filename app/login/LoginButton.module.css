@@ -1,0 +1,40 @@
+.button {
+  display: grid;
+  width: 100%;
+  min-height: 56px;
+  grid-template-columns: 32px 1fr 32px;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 26px;
+  background: #021f94;
+  color: #fff;
+  font-family: "StudentProof Login Inter", Arial, sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.button:hover { background: #001778; transform: translateY(-1px); }
+.button:active { transform: translateY(0); }
+.button:focus-visible { outline: 3px solid #ff6c75; outline-offset: 3px; }
+
+.googleMark {
+  display: flex;
+  width: 32px;
+  height: 32px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.googleIcon { width: 22px; height: 22px; }
+.label { text-align: center; }
+
+@media (prefers-reduced-motion: reduce) {
+  .button { transition: none; }
+}

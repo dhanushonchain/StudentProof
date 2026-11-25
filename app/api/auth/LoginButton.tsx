@@ -1,17 +1,20 @@
 "use client";
 
 import { signIn } from "next-auth/react";
+import styles from "@/app/login/LoginButton.module.css";
 
 export default function LoginButton() {
   return (
     <button
+      type="button"
       onClick={() => signIn("google", { callbackUrl: "/dashboard" })}
-      className="flex w-full h-14 items-center justify-center gap-3 rounded-xl bg-white text-black font-semibold transition-all duration-200 hover:bg-gray-100 hover:scale-[1.01] active:scale-[0.99]"
+      className={styles.button}
     >
+      <span className={styles.googleMark} aria-hidden="true">
       <svg
         xmlns="http://www.w3.org/2000/svg"
         viewBox="0 0 48 48"
-        className="h-6 w-6"
+        className={styles.googleIcon}
       >
         <path
           fill="#FFC107"
@@ -30,8 +33,10 @@ export default function LoginButton() {
           d="M43.6 20.5H42V20H24v8h11.3c-1.1 3.2-3.4 5.7-6.2 7.5l6.2 5.2C39.4 37.1 44 31.2 44 24c0-1.3-.1-2.3-.4-3.5z"
         />
       </svg>
+      </span>
 
-      Continue with Google
+      <span className={styles.label}>Continue with Google</span>
+      <span aria-hidden="true" />
     </button>
   );
 }

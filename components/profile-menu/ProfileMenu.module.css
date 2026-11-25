@@ -1,0 +1,13 @@
+.container { position: relative; z-index: 20; flex: none; }
+.trigger { display: flex; width: 40px; height: 40px; align-items: center; justify-content: center; padding: 4px; border: 1px solid rgba(255,255,255,.85); border-radius: 50%; background: #fff; cursor: pointer; }
+.photo, .initial { display: flex; width: 30px; height: 30px; align-items: center; justify-content: center; border-radius: 50%; }
+.photo { background-position: center; background-size: cover; }
+.initial { background: #021f94; color: #fff; font-family: "StudentProof Garamond", Georgia, serif; font-size: 20px; }
+.menu { position: absolute; top: 48px; right: 0; width: min(260px, calc(100vw - 24px)); overflow: hidden; border: 1px solid #dce3f2; border-radius: 16px; background: #fff; box-shadow: 0 12px 36px rgba(2,31,148,.14); color: #112252; font-family: "StudentProof Inter", Arial, sans-serif; }
+.identity { display: flex; flex-direction: column; gap: 4px; padding: 16px; border-bottom: 1px solid #dce3f2; }
+.identity strong { overflow: hidden; font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
+.identity span { overflow: hidden; color: #58627b; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.menuLink, .logout { display: flex; width: 100%; min-height: 44px; align-items: center; gap: 10px; padding: 12px 16px; border: 0; background: #fff; color: #021f94; font: inherit; font-size: 14px; text-align: left; text-decoration: none; cursor: pointer; }
+.menuLink { border-bottom: 1px solid #dce3f2; }
+.menuLink:hover, .logout:hover { background: #eaf0ff; }
+.trigger:focus-visible, .menuLink:focus-visible, .logout:focus-visible { outline: 3px solid #ff6c75; outline-offset: 2px; }

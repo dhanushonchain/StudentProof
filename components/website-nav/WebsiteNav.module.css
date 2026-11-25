@@ -1,0 +1,59 @@
+.header {
+  display: flex;
+  width: 100%;
+  height: 72px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 23px 10px 10px;
+  border-radius: 0 0 25px 25px;
+  background: #021f94;
+  color: #fff;
+  font-family: "StudentProof Inter", Arial, sans-serif;
+}
+
+.logo {
+  display: flex;
+  width: 50px;
+  height: 50px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+}
+
+.logo img { display: block; }
+
+.navigation {
+  display: flex;
+  height: 48px;
+  align-items: center;
+  gap: 12px;
+}
+
+.navLink {
+  display: flex;
+  min-height: 46px;
+  align-items: center;
+  padding: 12px 8px;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.55;
+  cursor: pointer;
+}
+
+.navLink:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+.logo:focus-visible,
+.navLink:focus-visible {
+  outline: 3px solid #ff6c75;
+  outline-offset: 3px;
+}
+
+@media (max-width: 650px) {
+  .header { height: 64px; padding: 7px 12px; }
+  .navigation { gap: 4px; }
+  .navLink { padding: 8px 6px; font-size: 12px; }
+}

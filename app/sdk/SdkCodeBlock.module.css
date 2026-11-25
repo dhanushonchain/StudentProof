@@ -1,0 +1,11 @@
+.block { position: relative; overflow: hidden; border: 1px solid rgba(255,255,255,.1); border-radius: 14px; background: #111318; color: #edf0f5; }
+.copyButton { position: absolute; top: 10px; right: 10px; display: inline-flex; min-height: 32px; align-items: center; gap: 6px; padding: 6px 9px; border: 1px solid #303540; border-radius: 8px; background: #1b1e25; color: #edf0f5; font-size: 11px; font-weight: 600; cursor: pointer; }
+.copyButton:hover { background: #303540; }
+.copyButton:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.code { max-width: 100%; margin: 0; overflow-x: auto; padding: 54px 18px 18px; font-family: "StudentProof Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; line-height: 1.65; tab-size: 2; }
+.comment { color: #9aa2b1; }
+.string { color: #95d5aa; }
+.keyword { color: #8dbbff; }
+.functionName { color: #c5b1f4; }
+.number { color: #f1bf83; }
+.boolean, .success { color: #a7e0b8; }

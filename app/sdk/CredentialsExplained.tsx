@@ -1,6 +1,4 @@
-import Link from "next/link";
-
-const CREAM = "#E1E0CC";
+const CREAM = "#021F94";
 
 interface CredentialCardProps {
   prefix: string;
@@ -34,20 +32,14 @@ function CredentialCard({
   const isSecret = badgeType === "secret";
 
   return (
-    <div
-      className="flex flex-col justify-between rounded-xl p-6 transition"
-      style={{
-        border: `1px solid ${CREAM}15`,
-        background: "#09090B",
-      }}
-    >
+    <div className="flex flex-col justify-between rounded-xl border border-[#021F94]/15 bg-[#021F94]/5 p-6">
       <div>
         {/* Header: Prefix badge + Sensitivity pill */}
         <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
           <code
             className="rounded-md px-2.5 py-1 font-mono text-xs font-semibold select-all"
             style={{
-              background: "#050608",
+              background: "#FFFFFF",
               border: `1px solid ${CREAM}20`,
               color: CREAM,
             }}
@@ -57,9 +49,9 @@ function CredentialCard({
           <span
             className="rounded-full px-2.5 py-0.5 text-[10px] font-semibold tracking-wider uppercase"
             style={{
-              background: isSecret ? "#F0A3A315" : "#9FD9A815",
-              color: isSecret ? "#F0A3A3" : "#9FD9A8",
-              border: `1px solid ${isSecret ? "#F0A3A330" : "#9FD9A830"}`,
+              background: isSecret ? "#B4233215" : "#13754715",
+              color: isSecret ? "#B42332" : "#137547",
+              border: `1px solid ${isSecret ? "#B4233230" : "#13754730"}`,
             }}
           >
             {badgeLabel}
@@ -70,28 +62,28 @@ function CredentialCard({
         <h3 className="text-base font-semibold leading-tight mb-1" style={{ color: CREAM }}>
           {title}
         </h3>
-        <p className="text-xs font-medium italic mb-4" style={{ color: `${CREAM}70` }}>
+        <p className="text-xs font-medium italic mb-4" style={{ color: "var(--sp-muted-text)" }}>
           &ldquo;{tagline}&rdquo;
         </p>
 
         {/* Details list */}
-        <div className="space-y-3 text-xs leading-5" style={{ color: `${CREAM}85` }}>
+        <div className="space-y-3 text-xs leading-5" style={{ color: "var(--sp-muted-text)" }}>
           <div>
-            <span className="font-semibold block mb-0.5" style={{ color: `${CREAM}60` }}>
+            <span className="font-semibold block mb-0.5" style={{ color: "var(--sp-muted-text)" }}>
               PURPOSE
             </span>
             <p>{purpose}</p>
           </div>
 
           <div>
-            <span className="font-semibold block mb-0.5" style={{ color: `${CREAM}60` }}>
+            <span className="font-semibold block mb-0.5" style={{ color: "var(--sp-muted-text)" }}>
               WHERE IT IS USED
             </span>
             <p>{usage}</p>
           </div>
 
           <div>
-            <span className="font-semibold block mb-0.5" style={{ color: `${CREAM}60` }}>
+            <span className="font-semibold block mb-0.5" style={{ color: "var(--sp-muted-text)" }}>
               SECURITY & LIFECYCLE
             </span>
             <p>{securityNotice}</p>
@@ -103,16 +95,16 @@ function CredentialCard({
       <div className="mt-6 pt-4 border-t flex flex-wrap items-center justify-between gap-2 text-xs" style={{ borderColor: `${CREAM}10` }}>
         <a
           href={docLinkHref}
-          className="underline transition hover:text-white"
-          style={{ color: `${CREAM}80` }}
+          className="underline transition hover:text-[#021F94]"
+          style={{ color: "var(--sp-muted-text)" }}
         >
           {docLinkLabel} &rarr;
         </a>
         {actionLinkHref && actionLinkLabel && (
           <a
             href={actionLinkHref}
-            className="transition hover:text-white"
-            style={{ color: `${CREAM}60` }}
+            className="transition hover:text-[#021F94]"
+            style={{ color: "var(--sp-muted-text)" }}
           >
             {actionLinkLabel}
           </a>
@@ -131,13 +123,13 @@ export default function CredentialsExplained() {
       style={{ border: `1px solid ${CREAM}15`, background: `${CREAM}05` }}
     >
       <div className="max-w-3xl mb-8">
-        <p className="mb-2 text-[0.7rem] uppercase tracking-[0.25em]" style={{ color: `${CREAM}60` }}>
+        <p className="mb-2 text-[0.7rem] uppercase tracking-[0.25em]" style={{ color: "var(--sp-muted-text)" }}>
           Security &amp; Architecture
         </p>
         <h2 className="text-2xl font-semibold tracking-tight" style={{ color: CREAM }}>
           Your credentials, explained
         </h2>
-        <p className="mt-2 text-sm leading-7" style={{ color: `${CREAM}85` }}>
+        <p className="mt-2 text-sm leading-7" style={{ color: "var(--sp-muted-text)" }}>
           StudentProof uses three distinct credentials across its two integration modes. Each credential has
           a dedicated purpose, specific usage context, and strict exposure rules.
         </p>

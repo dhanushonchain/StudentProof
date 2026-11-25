@@ -1,20 +1,25 @@
 import { auth } from "@/auth";
+import { DashNavigation } from "@/components/nav-bar/dash-nav-bar";
+import { WebsiteNav } from "@/components/website-nav/WebsiteNav";
 import { hasValidCredential } from "@/lib/credential-contract";
 import { findSdkUserByWallet, getSdkClientByClientId } from "@/lib/sdk-store";
 import { assertAuthorizeRequest, parseSdkFlowParams, resolveCredentialGate } from "@/lib/sdk-validation";
 import type { Address } from "viem";
 import { ConsentForm } from "./consent-form";
 
-const CREAM = "#E1E0CC";
-
-function ErrorCard({ title, copy }: { title: string; copy: string }) {
+async function ErrorCard({ title, copy }: { title: string; copy: string }) {
+  const session = await auth();
+  const student = session && !session.user?.businessId
+    ? { name: session.user?.name ?? "Student", image: session.user?.image ?? null, email: session.user?.email ?? undefined }
+    : null;
   return (
-    <main className="flex min-h-screen items-center justify-center bg-white px-6 py-16">
-      <div className="w-full max-w-lg rounded-3xl bg-black p-10 text-center sm:p-12" style={{ color: CREAM }}>
-        <h1 className="text-2xl font-semibold tracking-tight text-white">{title}</h1>
-        <p className="mx-auto mt-3 max-w-md text-sm leading-7" style={{ color: `${CREAM}85` }}>
-          {copy}
-        </p>
+    <main className="min-h-screen bg-[#F6F7FC] text-[#112252]">
+      {student ? <DashNavigation context="other" user={student} /> : <WebsiteNav />}
+      <div className="mx-auto flex min-h-[calc(100vh-72px)] max-w-2xl items-center justify-center px-4 py-12">
+        <div className="w-full rounded-3xl border border-[#DCE3F2] bg-white p-10 text-center shadow-[0_12px_36px_rgba(2,31,148,0.08)] sm:p-12">
+          <h1 className="text-2xl font-semibold tracking-tight text-[#021F94]" style={{ fontFamily: '"StudentProof Garamond", Georgia, serif' }}>{title}</h1>
+          <p className="mx-auto mt-3 max-w-md text-sm leading-7" style={{ color: "var(--sp-muted-text)" }}>{copy}</p>
+        </div>
       </div>
     </main>
   );
@@ -111,23 +116,32 @@ export default async function AuthorizePage({
     return <VerificationRequiredCard mode={params.mode} />;
   }
 
+  const student = {
+    name: session?.user?.name ?? "Student",
+    image: session?.user?.image ?? null,
+    email: session?.user?.email ?? undefined,
+  };
+
   return (
-    <main className="flex min-h-screen items-center justify-center bg-white px-6 py-16">
-      <div className="w-full max-w-lg rounded-3xl bg-black p-10 sm:p-12" style={{ color: CREAM }}>
-        <h1 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">Share your student status?</h1>
-        <p className="mx-auto mt-4 max-w-md text-sm leading-7" style={{ color: `${CREAM}85` }}>
-          <strong className="text-zinc-200">{client.name}</strong> is asking for one fact only: whether
+    <main className="min-h-screen bg-[#F6F7FC] text-[#112252]">
+      <DashNavigation context="other" user={student} />
+      <div className="mx-auto flex min-h-[calc(100vh-72px)] max-w-2xl items-center justify-center px-4 py-12">
+        <div className="w-full rounded-3xl border border-[#DCE3F2] bg-white p-10 shadow-[0_12px_36px_rgba(2,31,148,0.08)] sm:p-12">
+          <h1 className="text-2xl font-semibold tracking-tight text-[#021F94] sm:text-3xl" style={{ fontFamily: '"StudentProof Garamond", Georgia, serif' }}>Share your student status?</h1>
+          <p className="mx-auto mt-4 max-w-md text-sm leading-7" style={{ color: "var(--sp-muted-text)" }}>
+          <strong className="text-[#112252]">{client.name}</strong> is asking for one fact only: whether
           you currently hold an active StudentProof credential. No email address, wallet address,
           ID details, or proofs leave StudentProof.
-        </p>
-        <div className="mx-auto mt-8 max-w-xs">
-          <ConsentForm
-            clientId={params.clientId}
-            redirectUri={params.redirectUri}
-            state={params.state}
-            mode={params.mode}
-            codeChallenge={params.codeChallenge}
-          />
+          </p>
+          <div className="mx-auto mt-8 max-w-xs">
+            <ConsentForm
+              clientId={params.clientId}
+              redirectUri={params.redirectUri}
+              state={params.state}
+              mode={params.mode}
+              codeChallenge={params.codeChallenge}
+            />
+          </div>
         </div>
       </div>
     </main>

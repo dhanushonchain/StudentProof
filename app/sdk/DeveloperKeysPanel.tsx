@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import ApiKeyReveal from "./ApiKeyReveal";
 
-const CREAM = "#E1E0CC";
+const CREAM = "#021F94";
 
 type ApiKeyRow = {
   id: string;
@@ -66,7 +66,7 @@ export default function DeveloperKeysPanel() {
     }
   }, []);
 
-  // Initial load mirrors SdkModalContent's promise-chain style: state updates
+  // Initial load uses a promise chain so state updates
   // happen only in async callbacks, never synchronously in the effect body.
   useEffect(() => {
     let cancelled = false;
@@ -140,7 +140,7 @@ export default function DeveloperKeysPanel() {
   if (state.status === "loading") {
     return (
       <div className="rounded-2xl p-10 text-center" style={{ border: `1px solid ${CREAM}15`, background: `${CREAM}05` }}>
-        <p className="text-sm" style={{ color: `${CREAM}85` }}>Loading your API keys…</p>
+        <p className="text-sm" style={{ color: "var(--sp-muted-text)" }}>Loading your API keys…</p>
       </div>
     );
   }
@@ -148,7 +148,7 @@ export default function DeveloperKeysPanel() {
   if (state.status === "error") {
     return (
       <div className="rounded-2xl p-10 text-center" style={{ border: `1px solid ${CREAM}15`, background: `${CREAM}05` }}>
-        <p className="mb-4 text-sm" style={{ color: `${CREAM}85` }}>{state.message}</p>
+        <p className="mb-4 text-sm" style={{ color: "var(--sp-muted-text)" }}>{state.message}</p>
         <button
           type="button"
           onClick={() => void reload()}
@@ -166,12 +166,12 @@ export default function DeveloperKeysPanel() {
       <h2 className="mb-1 text-lg font-semibold" style={{ color: CREAM }}>
         Your API keys
       </h2>
-      <p className="mb-6 text-sm" style={{ color: `${CREAM}85` }}>
+      <p className="mb-6 text-sm" style={{ color: "var(--sp-muted-text)" }}>
         {state.usage.totalCalls} calls all-time · {state.usage.callsLast30Days} in the last 30 days · 60 requests/min per account
       </p>
 
       {freshSecret && (
-        <div className="mb-6 rounded-xl p-4" style={{ border: `1px solid ${CREAM}30`, background: "#09090B" }}>
+        <div className="mb-6 rounded-xl p-4" style={{ border: `1px solid ${CREAM}30`, background: "#F5F7FF" }}>
           <p className="mb-3 text-sm font-medium" style={{ color: CREAM }}>
             New key created — copy it now. This is the only time it will be shown in full.
           </p>
@@ -180,7 +180,7 @@ export default function DeveloperKeysPanel() {
             type="button"
             onClick={() => setFreshSecret(null)}
             className="mt-3 text-xs underline transition hover:opacity-80"
-            style={{ color: `${CREAM}60` }}
+            style={{ color: "var(--sp-muted-text)" }}
           >
             I&apos;ve saved it — dismiss
           </button>
@@ -188,11 +188,11 @@ export default function DeveloperKeysPanel() {
       )}
 
       {notice && (
-        <p className="mb-4 text-sm" style={{ color: "#F0A3A3" }}>{notice}</p>
+        <p className="mb-4 text-sm" style={{ color: "#B42332" }}>{notice}</p>
       )}
 
       {state.keys.length === 0 ? (
-        <p className="mb-6 text-sm" style={{ color: `${CREAM}85` }}>
+        <p className="mb-6 text-sm" style={{ color: "var(--sp-muted-text)" }}>
           No dashboard keys yet. Create one below — your original sign-up key (emailed at registration) keeps working.
         </p>
       ) : (
@@ -201,15 +201,15 @@ export default function DeveloperKeysPanel() {
             <li
               key={key.id}
               className="flex flex-col gap-3 rounded-xl p-4 sm:flex-row sm:items-center sm:justify-between"
-              style={{ border: `1px solid ${CREAM}15`, background: "#09090B" }}
+              style={{ border: `1px solid ${CREAM}15`, background: "#F5F7FF" }}
             >
               <div className="min-w-0">
                 <p className="truncate text-sm font-medium" style={{ color: CREAM }}>
-                  {key.label} <span style={{ color: `${CREAM}50` }}>· {key.keyPrefix}…</span>
+                  {key.label} <span style={{ color: "var(--sp-muted-text)" }}>· {key.keyPrefix}…</span>
                 </p>
-                <p className="mt-1 text-xs" style={{ color: `${CREAM}60` }}>
+                <p className="mt-1 text-xs" style={{ color: "var(--sp-muted-text)" }}>
                   Created {formatDate(key.createdAt)} · {key.usageCount} calls · Last used {formatDate(key.lastUsedAt)} ·{" "}
-                  <span style={{ color: key.status === "active" ? "#9FD9A8" : "#F0A3A3" }}>
+                  <span style={{ color: key.status === "active" ? "#137547" : "#B42332" }}>
                     {key.status === "active" ? "Active" : `Revoked ${formatDate(key.revokedAt)}`}
                   </span>
                 </p>
@@ -245,12 +245,12 @@ export default function DeveloperKeysPanel() {
           type="submit"
           disabled={creating}
           className="rounded-xl px-6 py-2.5 text-sm font-semibold transition hover:opacity-80 disabled:opacity-40"
-          style={{ background: CREAM, color: "#050608" }}
+          style={{ background: CREAM, color: "#FFFFFF" }}
         >
           {creating ? "Creating…" : "Create key"}
         </button>
       </form>
-      <p className="mt-3 text-xs" style={{ color: `${CREAM}50` }}>
+      <p className="mt-3 text-xs" style={{ color: "var(--sp-muted-text)" }}>
         Only the hash of each key is stored — StudentProof cannot recover a lost secret. Revoked keys return 401 immediately.
       </p>
     </div>
