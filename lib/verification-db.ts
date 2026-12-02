@@ -92,8 +92,16 @@ export async function createVerificationRecord(walletAddress: string): Promise<V
     throw new Error(`No user found for wallet ${walletAddress}`);
   }
 
-  const record = await prisma.verificationRecord.create({
-    data: { userId: user.id, provider: "reclaim", status: "pending" },
+  const record = await prisma.$transaction(async (tx) => {
+    // A new attempt supersedes unfinished attempts for this student. A late
+    // callback for one of them can no longer authorize a credential.
+    await tx.verificationRecord.updateMany({
+      where: { userId: user.id, provider: "reclaim", status: "pending" },
+      data: { status: "failed" },
+    });
+    return tx.verificationRecord.create({
+      data: { userId: user.id, provider: "reclaim", status: "pending" },
+    });
   });
 
   return toDTO(record, false);
@@ -107,71 +115,142 @@ export async function createVerificationRecord(walletAddress: string): Promise<V
 // get stuck "pending" forever despite the user actually completing SAMARTH
 // login, since there'd be no way left to ask Reclaim whether it finished.
 export async function setReclaimSessionId(verificationRecordId: string, sessionId: string): Promise<void> {
-  await prisma.verificationRecord.update({
-    where: { id: verificationRecordId },
+  const { count } = await prisma.verificationRecord.updateMany({
+    where: { id: verificationRecordId, status: "pending", reclaimSessionId: null },
     data: { reclaimSessionId: sessionId },
   });
+  if (count !== 1) throw new Error("Verification session could not be attached");
 }
 
-// Called from /api/verification/callback once verifyProof() succeeds. Also
-// logs the "verification_completed" activity event, then mints the on-chain
-// soulbound credential.
-//
-// Minting failure must never undo the verification above — the off-chain
-// proof genuinely succeeded regardless of whether the mint transaction
-// lands, so the DB write happens first and unconditionally. A mint failure
-// is logged loudly (never thrown) so it's visible and can be retried/
-// backfilled later, rather than silently corrupting a real verification.
-//
-// `programmeInfo` used to gate issuance: when the provider omitted
-// programme fields, no expiry was computed and the mint was silently
-// skipped while the record stayed "verified" — a dead end with no
-// credential and no retry signal. Expiry is now programme-independent
-// (exactly 1 year after issuance — see lib/programme-expiry.ts), so it is
-// always computed and issuance is always attempted for a verified proof.
-// Provider-field extraction (lib/reclaim.ts's extractProgrammeInfo) is kept
-// as a documented, tested probe of provider shape for future diagnostics,
-// but nothing in the issuance path may depend on it.
-export async function markVerified(
-  verificationRecordId: string,
-  proofReference: string
-): Promise<VerificationDTO> {
-  const { expiresAt } = computeCredentialExpiry();
-
-  const state = await prismaStore.markVerifiedPending(verificationRecordId, proofReference);
-
-  await prisma.activityEvent.create({
-    data: { userId: state.userId, eventType: "verification_completed" },
+export async function getProofRecord(recordId: string) {
+  const record = await prisma.verificationRecord.findUnique({
+    where: { id: recordId },
+    include: { user: { select: { walletAddress: true } } },
   });
+  if (!record) return null;
+  return {
+    id: record.id,
+    userId: record.userId,
+    walletAddress: record.user.walletAddress,
+    status: record.status,
+    provider: record.provider,
+    reclaimSessionId: record.reclaimSessionId,
+    proofReference: record.proofReference,
+  };
+}
 
-  // Issuance runs through the recoverable orchestrator (atomic claim,
-  // receipt/event reconciliation, bounded attempts). It never throws for a
-  // valid proof — worst case the record stays verifiable-with-pending (or
-  // failed-but-retryable) issuance, recoverable via POST /api/verification/retry.
-  const user = await prisma.user.findUniqueOrThrow({ where: { id: state.userId } });
-  await attemptIssuance(state.id, {
+// The ledger insert, conditional pending -> verified update, and activity
+// event are one transaction. A unique-key race rolls back the entire write.
+export async function consumeVerifiedProof(input: {
+  recordId: string;
+  userId: string;
+  sessionId: string;
+  proofId: string;
+}): Promise<"accepted" | "already" | "rejected"> {
+  async function acceptedByThisRecord() {
+    const accepted = await prisma.reclaimProofConsumption.findUnique({ where: { proofIdentifier: input.proofId } });
+    return accepted?.verificationRecordId === input.recordId && accepted.reclaimSessionId === input.sessionId;
+  }
+  try {
+    const transition = await prisma.$transaction(async (tx) => {
+      const record = await tx.verificationRecord.findUnique({ where: { id: input.recordId } });
+      if (!record || record.userId !== input.userId || record.provider !== "reclaim" || record.reclaimSessionId !== input.sessionId) {
+        return "rejected";
+      }
+      if (record.status === "verified") {
+        return record.proofReference === input.proofId ? "already" : "rejected";
+      }
+      if (record.status !== "pending" || record.proofReference !== null) return "rejected";
+
+      const latest = await tx.verificationRecord.findFirst({
+        where: { userId: input.userId },
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+        select: { id: true },
+      });
+      if (latest?.id !== input.recordId) return "rejected";
+
+      // Historical proofs are not in the new ledger. Their original proof
+      // reference still blocks reuse where it matches the signed claim ID.
+      const historicalUse = await tx.verificationRecord.findFirst({
+        where: { status: "verified", proofReference: input.proofId },
+        select: { id: true },
+      });
+      if (historicalUse) return "rejected";
+
+      const { count } = await tx.verificationRecord.updateMany({
+        where: {
+          id: input.recordId,
+          userId: input.userId,
+          provider: "reclaim",
+          status: "pending",
+          proofReference: null,
+          reclaimSessionId: input.sessionId,
+        },
+        data: {
+          status: "verified",
+          proofReference: input.proofId,
+          verifiedAt: new Date(),
+          issuanceStatus: "pending",
+        },
+      });
+      if (count !== 1) return "rejected";
+      await tx.reclaimProofConsumption.create({
+        data: {
+          proofIdentifier: input.proofId,
+          reclaimSessionId: input.sessionId,
+          verificationRecordId: input.recordId,
+        },
+      });
+      await tx.activityEvent.create({
+        data: { userId: input.userId, eventType: "verification_completed" },
+      });
+      return "accepted";
+    });
+    // A concurrent winner may have committed between our initial read and
+    // conditional update, producing count=0 without a unique-key exception.
+    if (transition === "rejected" && await acceptedByThisRecord()) return "already";
+    return transition;
+  } catch (error) {
+    // A concurrent callback/poll may have won any of the three unique keys.
+    // Only the exact same accepted record+proof is an idempotent replay.
+    if (error && typeof error === "object" && "code" in error && error.code === "P2002") {
+      if (await acceptedByThisRecord()) return "already";
+      return "rejected";
+    }
+    throw error;
+  }
+}
+
+export async function issueAcceptedVerification(recordId: string): Promise<void> {
+  const record = await prisma.verificationRecord.findUniqueOrThrow({
+    where: { id: recordId },
+    include: { user: { select: { walletAddress: true } } },
+  });
+  if (record.status !== "verified") throw new Error("Verification is not accepted");
+  const { expiresAt } = computeCredentialExpiry();
+  await attemptIssuance(recordId, {
     store: prismaStore,
     chain: chainAdapter,
-    walletAddress: user.walletAddress,
+    walletAddress: record.user.walletAddress,
     providerId: "reclaim",
     contractAddress: process.env.STUDENT_CREDENTIAL_REGISTRY_ADDRESS ?? "",
     expiresAt,
   });
-
-  const record = await prisma.verificationRecord.findUniqueOrThrow({ where: { id: verificationRecordId } });
-  const credential = await prisma.credential.findUnique({ where: { verificationRecordId } });
-  return toDTO(record, credential !== null);
 }
 
-// Called from /api/verification/callback if verifyProof() fails.
+
+// Called when polling observes a terminal Reclaim session failure.
 // Proof failure never touches issuance: the record keeps issuanceStatus
 // "not_started", so a failed proof is never shown as a mint failure and a
 // later successful proof starts issuance fresh.
-export async function markFailed(verificationRecordId: string): Promise<VerificationDTO> {
-  const record = await prisma.verificationRecord.update({
-    where: { id: verificationRecordId },
+export async function markFailed(verificationRecordId: string, sessionId: string): Promise<VerificationDTO | null> {
+  await prisma.verificationRecord.updateMany({
+    where: { id: verificationRecordId, reclaimSessionId: sessionId, status: "pending" },
     data: { status: "failed" },
   });
+
+  const record = await prisma.verificationRecord.findUnique({ where: { id: verificationRecordId } });
+  if (!record) return null;
 
   const linked = await prisma.credential.findUnique({ where: { verificationRecordId } });
   return toDTO(record, linked !== null);
@@ -185,7 +264,7 @@ export async function getLatestVerification(walletAddress: string): Promise<Veri
 
   const record = await prisma.verificationRecord.findFirst({
     where: { userId: user.id },
-    orderBy: { createdAt: "desc" },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
   });
   if (!record) return null;
 
@@ -336,14 +415,6 @@ export const prismaStore: IssuanceStore = {
       data: { issuanceAttempts: expectedAttempts + 1, issuanceUpdatedAt: new Date() },
     });
     return count === 1;
-  },
-
-  async markVerifiedPending(recordId: string, proofReference: string) {
-    const record = await prisma.verificationRecord.update({
-      where: { id: recordId },
-      data: { status: "verified", proofReference, verifiedAt: new Date(), issuanceStatus: "pending" },
-    });
-    return toIssuanceState(record);
   },
 
   async setIssuanceState(recordId: string, state) {

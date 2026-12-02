@@ -59,6 +59,18 @@ model VerificationRecord {
   issuanceUpdatedAt DateTime? @updatedAt @db.Timestamptz(3)
 
   issuedCredential Credential?
+  consumedProof ReclaimProofConsumption?
+}
+
+// Only a successfully verified, pending session can insert this row. These
+// unique keys prevent a signed claim or Reclaim session from authorizing two
+// verification records, without imposing a constraint on historical rows.
+model ReclaimProofConsumption {
+  proofIdentifier     String             @id
+  reclaimSessionId    String             @unique
+  verificationRecordId String            @unique
+  verificationRecord  VerificationRecord @relation(fields: [verificationRecordId], references: [id])
+  createdAt           DateTime           @default(now())
 }
 
 model Business {

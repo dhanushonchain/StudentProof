@@ -80,7 +80,6 @@ export interface IssuanceStore {
   // timestamp IFF the row still shows expectedAttempts. Returns true only
   // for the single winner.
   claimIssuance(recordId: string, expectedAttempts: number): Promise<boolean>;
-  markVerifiedPending(recordId: string, proofReference: string): Promise<IssuanceRecordState>;
   setIssuanceState(
     recordId: string,
     state: { status: IssuanceStatus; error?: IssuanceErrorCategory | null; txHash?: string | null }

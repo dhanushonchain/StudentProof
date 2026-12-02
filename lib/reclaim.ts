@@ -25,22 +25,26 @@ export const RECLAIM_APP_SECRET = appSecret;
 // and the earlier enrollment-only provider
 // (c731294f-7ac7-4083-8609-7c3785a883e1).
 export const SAMARTH_PROVIDER_ID = "b56fb3c1-4bef-4150-81c0-0d2309f05e7c";
+// Read-only Reclaim Builder inspection on 2026-12-02 reports 1.0.0 as the
+// current published version. Pin validation to this reviewed request recipe.
+// The recipe extracts enrolmentnumber (OPRF hashed), programmecode and
+// admissionyearcycle. It does not include an explicit currently-enrolled
+// status; a valid proof is therefore evidence of an authenticated academic
+// record, not independently a current-enrollment assertion. Eligibility is
+// unchanged by the proof-binding security fix.
+export const SAMARTH_PROVIDER_VERSION = "1.0.0";
 
 // The real extracted field values live in claimData.parameters (a JSON
 // string) -> .paramValues, NOT claimData.context (that field is reserved for
 // StudentProof's own setJsonContext payload, e.g. verificationRecordId).
 // Confirmed directly against a real fetched Reclaim session's proof shape.
 //
-// What the CURRENT production provider (b56fb3c1-…) returns is UNVERIFIED:
-// an earlier provider version demonstrably returned programmecode +
-// admissionyearcycle (see git history for lib/programme-duration.json and
-// the old selfcheck's captured SAMARTH example), while a later observation
-// suggested enrolmentnumber-only. Do not treat either as ground truth until
-// a live proof against the current provider ID is inspected.
+// The published 1.0.0 recipe includes all three fields, but extraction from
+// a fresh live proof has not been independently reproduced here.
 //
 // Either way, credential issuance MUST NOT depend on this function's result:
 // expiry is programme-independent (see lib/programme-expiry.ts) and
-// markVerified always attempts the mint for a verified proof. This function
+// issueAcceptedVerification always attempts the mint for a verified proof. This function
 // is retained as a documented, tested probe of provider shape only — its
 // return value is never logged, stored, or minted, and it is never called
 // on the issuance path.
